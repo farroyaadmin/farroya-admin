@@ -350,6 +350,11 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .tdn{background:#6B4FBB;color:#fff}
 .cks{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:14px;line-height:1.35;cursor:pointer}.cks input{width:20px;height:20px;flex:none;margin:0}
 .ptj{font:inherit;font-size:12.5px;max-width:100%;margin-top:4px}
+.rh3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+.rh3 small{display:block;font-size:11.5px;color:var(--gt2)}.rh3 b{display:block;font-size:clamp(13px,3.9vw,16px);white-space:nowrap;margin-top:2px}
+.rhl{border-top:1px solid rgba(255,255,255,.14);padding:8px 0 2px}.rht{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.rhr{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}.rhr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rhr span:last-child,.rhr b{flex:none;font-size:12.5px;color:var(--gt2)}.rhr b{color:inherit}
+.rhe{font-size:12.5px;color:var(--gt2)}
 </style>
 </head>
 <body>
@@ -585,12 +590,14 @@ function renderHome(){
  const nilai=orders.filter(o=>o.masuk===td&&o.status!=='Batal').reduce((a,o)=>a+(+o.harga||0),0);
  const terima=allPays.filter(p=>ids.has(p.order_id)&&p.tanggal===td).reduce((a,p)=>a+(+p.jumlah||0),0);
  const sisaIni=orders.filter(o=>o.masuk===td).reduce((a,o)=>a+sisa(o),0);
+ const K=payKinds(),om=new Map(orders.map(o=>[o.id,o])),masukH=orders.filter(o=>o.masuk===td&&o.status!=='Batal').sort((a,b)=>String(b.jam_masuk||'').localeCompare(String(a.jam_masuk||''))),lunasH=allPays.filter(p=>p.tanggal===td&&om.has(p.order_id)&&K[p.id]==='Pelunasan').map(p=>({o:om.get(p.order_id),j:+p.jumlah||0}));
  const hc=(k,c,ic,n,l)=>`<button class="hc ${c}" data-ktg="${k}"><span class="hci">${IC(ic,26)}</span><span class="hcn"><b>${n}</b><span>${l}</span></span></button>`;
  $('#v-home').innerHTML=`<div class="hg6">${hc('today','gold',P.cal,C.today.length,'Deadline Hari Ini')}${hc('tmr','green',P.clk,C.tmr.length,'Tugas Besok')}${hc('proc','blue',P.sync,C.proc.length,'Dalam Proses')}${hc('kilat','pink',P.bolt,C.kilat.length,'Pesanan Kilat')}${hc('late','red',P.warn,C.late.length,'Terlambat')}${hc('done','mint',P.chk,C.done.length,'Selesai')}</div>
- <button class="gl rkp" data-rk="1"><div class="bh"><span class="bi">${IC(P.bar,20)}</span><div><b>Rekap Pendapatan Harian</b><div class="bs">${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})}</div></div><span class="pl2">Lihat detail ›</span></div>
- <div class="it"><span>Nilai pesanan hari ini<small>Total harga pesanan baru (belum tentu sudah dibayar)</small></span><b>${rp(nilai)}</b></div>
- <div class="it"><span>Uang diterima hari ini<small>Uang yang benar-benar masuk hari ini</small></span><b>${rp(terima)}</b></div>
- <div class="it"><span>Sisa tagihan pesanan hari ini<small>Belum dibayar dari pesanan yang masuk hari ini</small></span><b>${rp(sisaIni)}</b></div></button>${pNote()}`;
+ <button class="gl rkp" data-rk="1"><div class="bh"><span class="bi">${IC(P.bar,20)}</span><div><b>Rekap hari ini</b><div class="bs">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})}</div></div><span class="pl2">Rincian ›</span></div>
+ <div class="rh3"><div><small>Uang masuk</small><b>${rp(terima)}</b></div><div><small>Pesanan baru</small><b>${rp(nilai)}</b></div><div><small>Sisa tagihan</small><b>${rp(sisaIni)}</b></div></div>
+ <div class="rhl"><div class="rht">Pesanan masuk hari ini (${masukH.length})</div>${masukH.length?masukH.map(o=>`<div class="rhr"><span>${esc(o.logo||o.nama)}</span><span>${isKilat(o)?'Kilat · ':''}${o.bayar==='Lunas'?'Lunas':o.bayar==='DP'?'DP':'Belum bayar'}</span></div>`).join(''):'<div class="rhe">Belum ada.</div>'}</div>
+ <div class="rhl"><div class="rht">Pelunasan hari ini (${lunasH.length})</div>${lunasH.length?lunasH.map(x=>`<div class="rhr"><span>${esc(x.o.logo||x.o.nama)}</span><b>${rp(x.j)}</b></div>`).join(''):'<div class="rhe">Belum ada.</div>'}</div>
+ </button>${pNote()}`;
 }
 function renderDeadline(){
  const C=cats(),A=orders.filter(o=>ACT(o)&&!isWait(o)),nxt=A.filter(o=>!isLate(o)&&!isTodayT(o)&&!isTmrT(o)).sort((a,b)=>String(effDl(a)||'9').localeCompare(String(effDl(b)||'9')));
