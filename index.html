@@ -336,6 +336,11 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .cun{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;margin-right:8px}
 .nowa{display:block;width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid #D64545;background:rgba(214,69,69,.12);color:#C0392B;font:inherit;font-weight:700;font-size:13px;text-align:left;cursor:pointer}
 .nwb{display:inline-flex;margin-top:6px;padding:2px 8px;border-radius:6px;background:#D64545;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.ngl{margin-top:8px}.ng{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.ng summary{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;list-style:none}.ng summary::-webkit-details-marker{display:none}
+.ngf{font-size:26px;line-height:1}.ngn{flex:1;min-width:0}.ngn b{display:block;font-size:14.5px}.ngn small{display:block;font-size:12px;color:var(--mute);margin:1px 0 5px}
+.ngb{display:block;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.ngb u{display:block;height:100%;background:var(--acc);text-decoration:none}
+.ngp{font-weight:800;font-size:14px}.ngd{padding:0 10px 10px}
 .hg6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .hc{display:flex;align-items:center;gap:10px;padding:12px;min-height:92px;text-align:left;font:inherit;color:var(--gt);cursor:pointer;border-radius:20px;border:1.5px solid var(--hc,var(--gb));background:radial-gradient(120% 90% at 0 0,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),var(--glass);box-shadow:0 12px 22px rgba(16,29,53,.24),inset 0 1px 0 rgba(255,255,255,.22);min-width:0}
 .hci{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12);color:var(--hc,#fff)}
@@ -470,6 +475,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
       <div class="fld"><label for="f_jam">Jam deadline</label><input id="f_jam" type="time"></div></div>
       <div id="dlHint" class="mute" style="margin:-4px 0 10px"></div>
       <div class="fld"><label for="f_status">Status pengerjaan</label><select id="f_status"></select></div>
+      <div id="waBox" class="note" style="margin:0 0 12px" hidden></div>
       <div id="tundaBox" class="note" style="margin:0 0 12px" hidden><b>Alasan keterlambatan</b><div class="mute" style="margin:2px 0 4px">Centang hanya jika keterlambatan karena menunggu klien. Pesanan tidak dihitung Terlambat dan tetap di Dalam Proses.</div><div id="tundaList"></div><div class="fld" style="margin:6px 0"><label for="f_tunda_ket">Keterangan (untuk alasan lainnya)</label><input id="f_tunda_ket" autocomplete="off"></div><button class="btn ghost" id="bTunda" type="button" style="margin-top:4px">Simpan alasan keterlambatan</button><p class="mute" id="tundaMsg" style="margin:6px 0 0"></p><div id="tundaHist"></div></div>
       
     </div>
@@ -752,13 +758,24 @@ function openForm(id){
  sel('#f_jenis',o.jenis);$('#f_jenis').value=o.jenis;fillPaket();sel('#f_paket',o.paket);F.forEach(k=>$('#f_'+k).value=o[k]??'');
  $('#f_dp').readOnly=!!id;$('label[for=f_dp]').textContent=id?'Sudah dibayar (Rp)':'Jumlah DP (Rp)';$('#f_bayar').disabled=!!id;$('#payBox').hidden=!id;$('#p_tgl').value=day(0);$('#pErr').textContent='';pays=[];if(id)loadPays(id);
  $('#fTitle').textContent=id?'Edit pesanan '+id:'Tambah pesanan';$('#modeSw').hidden=!!id;$('#wa_text').value='';$('#waRes').innerHTML='';setMode('manual');$('#bSave').textContent=id?'Simpan perubahan':'Simpan pesanan';
- $('#err').textContent='';$('#moreBox').open=!!(o.catatan||o.link);bayarTog();kilatTog();dlTouched=false;autoDeadline(true);dlHint();waHint();tujOpts($('#f_tujuan'),'');renderTunda(id?o:null);
+ $('#err').textContent='';$('#moreBox').open=!!(o.catatan||o.link);bayarTog();kilatTog();dlTouched=false;autoDeadline(true);dlHint();waHint();tujOpts($('#f_tujuan'),'');renderTunda(id?o:null);renderWaBox(id?o:null);
  const w=String(o.wa||'').replace(/\D/g,'').replace(/^0/,'62');
  $('#bWa').hidden=!id||!w;$('#bWa').href='https://wa.me/'+w;$('#bDel').hidden=!id;$('#bInv').hidden=!id;
  go('form');
 }
 const tujOpts=(sel,cur)=>{if(!sel)return;sel.innerHTML='<option value="">Pilih tujuan...</option>'+TUJUAN.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('')};
 const tujSel=p=>`<select class="ptj" data-ptj="${p.id}"><option value="">Tujuan belum dicatat</option>${TUJUAN.map(x=>`<option${x===p.tujuan?' selected':''}>${esc(x)}</option>`).join('')}${p.tujuan&&!TUJUAN.includes(p.tujuan)?`<option selected>${esc(p.tujuan)}</option>`:''}</select>`;
+function waTpl(o,k){
+ const l=o.logo||o.id,sp=sisa(o),h='Assalamualaikum Kak, kami dari Farroya Arabic Design. ',f=' Terima kasih 🙏';
+ return k==='draft'?h+'Draft awal pesanan "'+l+'" sudah kami kirim ya. Mohon dicek, dan kabari kami jika ada revisi.'+f
+ :k==='selesai'?h+'Pesanan "'+l+'" sudah selesai, file final siap kami kirim.'+f
+ :k==='lunas'?h+'Mengingatkan sisa pembayaran pesanan "'+l+'" sebesar '+rp(sp)+'. Mohon konfirmasi jika sudah transfer.'+f
+ :h+'Kami menunggu konfirmasi atau arahan dari Kakak untuk melanjutkan pesanan "'+l+'".'+f}
+function renderWaBox(o){
+ const b=$('#waBox');if(!b)return;if(!o){b.hidden=true;return}
+ b.hidden=false;
+ b.innerHTML=`<b>Kirim pesan WhatsApp</b><div class="fld" style="margin:6px 0"><label for="f_watpl">Pilih pesan</label><select id="f_watpl"><option value="draft">Draft sudah dikirim</option><option value="selesai">Pesanan selesai</option>${sisa(o)>0?'<option value="lunas">Pengingat pelunasan</option>':''}<option value="konfirm">Minta konfirmasi atau arahan</option></select></div><div class="mute" id="waPrev" style="white-space:pre-wrap;margin-bottom:6px"></div><button class="btn ghost" id="bWaSend" type="button">Buka WhatsApp</button><p class="mute" id="waMsg" style="margin:6px 0 0"></p>`;
+ const pv=()=>{$('#waPrev').textContent=waTpl(o,$('#f_watpl').value)};$('#f_watpl').onchange=pv;pv()}
 function renderTunda(o){
  const bx=$('#tundaBox');if(!o||!edit||!hasT()||isKilat(o)){bx.hidden=true;return}
  bx.hidden=false;const on=tundaList(o);
@@ -809,7 +826,7 @@ async function saveForm(){
  b.disabled=false;
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-go],[data-f],[data-chip],[data-edit],[data-new],[data-per],#bReset,#bSave,#bDel,#bInv,#bPdf,#bLogin,#bOut,[data-pal],[data-inv],#bPay,#bTunda,#bFl,[data-bk],[data-cu],[data-cub],[data-cs],[data-nowa],[data-delfl],#bCal,[data-cal],[data-delpay],[data-csave],[data-cdel],#bCatAdd,#bExpRekap,[data-exp],[data-st],[data-dt],[data-nt],[data-rk],[data-ktg],[data-rkd],[data-editform],[data-cancel],[data-mode],#bWaRead,#bWaClear');if(!t)return;
+ const t=e.target.closest('[data-go],[data-f],[data-chip],[data-edit],[data-new],[data-per],#bReset,#bSave,#bDel,#bInv,#bPdf,#bLogin,#bOut,[data-pal],[data-inv],#bPay,#bTunda,#bFl,#bWaSend,[data-bk],[data-cu],[data-cub],[data-cs],[data-nowa],[data-delfl],#bCal,[data-cal],[data-delpay],[data-csave],[data-cdel],#bCatAdd,#bExpRekap,[data-exp],[data-st],[data-dt],[data-nt],[data-rk],[data-ktg],[data-rkd],[data-editform],[data-cancel],[data-mode],#bWaRead,#bWaClear');if(!t)return;
  if(t.id==='bSave')return saveForm();
  if(t.id==='bPay')return addPay();
  if(t.id==='bTunda')return saveTunda();
@@ -833,6 +850,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.new)return openForm();
  if(t.dataset.pal){setPal(t.dataset.pal,1);return renderSet()}
  if(t.dataset.st)return quickSt(t.dataset.id,t.dataset.st);
+ if(t.id==='bWaSend'){const o=orders.find(x=>x.id===edit),n=waN($('#f_wa').value||(o&&o.wa));if(!o)return;if(!n||n.length<10){$('#waMsg').textContent='Isi nomor WhatsApp dulu lalu simpan pesanan.';return}$('#waMsg').textContent='';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(waTpl(o,$('#f_watpl').value)),'_blank','noopener');return}
  if(t.dataset.cu){custKey=t.dataset.cu;renderCust();return window.scrollTo(0,0)}
  if(t.dataset.cub){custKey='';renderCust();return window.scrollTo(0,0)}
  if(t.dataset.cs){custSort=t.dataset.cs;return renderCust()}
@@ -899,6 +917,18 @@ function renderTgh(){
   return `<div class="card" style="cursor:default;margin-top:10px"><div class="r"><b>${esc(c.nama)}</b><b>${rp(c.s)}</b></div><div class="mute">${esc(c.wa||'Tanpa nomor WhatsApp')}, ${c.os.length} pesanan</div>${c.os.map(o=>`<button class="tr2" data-edit="${esc(o.id)}"><span><b>${esc(o.logo||o.id)}</b><br><span class="mute">${esc(o.paket)}, dibayar ${rp(o.dp)} dari ${rp(o.harga)}</span></span><b>${rp(sisa(o))}</b></button>`).join('')}${n?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${t}" style="margin-top:8px">Ingatkan via WhatsApp</a>`:''}</div>`}).join('')||'<p class="mute empty">Tidak ada tagihan. Semua pesanan sudah lunas.</p>');
 }
 const PERL={Harian:['hari ini','hari','Per hari'],Mingguan:['minggu ini','minggu','Per minggu'],Bulanan:['bulan ini','bulan','Per bulan'],Tahunan:['tahun ini','tahun','Per tahun']};
+const CC={'1':['US','Amerika/Kanada'],'7':['RU','Rusia/Kazakhstan'],'20':['EG','Mesir'],'27':['ZA','Afrika Selatan'],'31':['NL','Belanda'],'33':['FR','Prancis'],'34':['ES','Spanyol'],'39':['IT','Italia'],'44':['GB','Inggris'],'49':['DE','Jerman'],'52':['MX','Meksiko'],'55':['BR','Brasil'],'60':['MY','Malaysia'],'61':['AU','Australia'],'62':['ID','Indonesia'],'63':['PH','Filipina'],'64':['NZ','Selandia Baru'],'65':['SG','Singapura'],'66':['TH','Thailand'],'81':['JP','Jepang'],'82':['KR','Korea Selatan'],'84':['VN','Vietnam'],'86':['CN','China'],'90':['TR','Turki'],'91':['IN','India'],'92':['PK','Pakistan'],'93':['AF','Afghanistan'],'94':['LK','Sri Lanka'],'95':['MM','Myanmar'],'98':['IR','Iran'],'212':['MA','Maroko'],'213':['DZ','Aljazair'],'216':['TN','Tunisia'],'218':['LY','Libya'],'249':['SD','Sudan'],'251':['ET','Ethiopia'],'254':['KE','Kenya'],'255':['TZ','Tanzania'],'673':['BN','Brunei'],'852':['HK','Hong Kong'],'853':['MO','Makau'],'855':['KH','Kamboja'],'880':['BD','Bangladesh'],'886':['TW','Taiwan'],'960':['MV','Maladewa'],'961':['LB','Lebanon'],'962':['JO','Yordania'],'963':['SY','Suriah'],'964':['IQ','Irak'],'965':['KW','Kuwait'],'966':['SA','Arab Saudi'],'967':['YE','Yaman'],'968':['OM','Oman'],'970':['PS','Palestina'],'971':['AE','Uni Emirat Arab'],'972':['IL','Israel'],'973':['BH','Bahrain'],'974':['QA','Qatar'],'975':['BT','Bhutan'],'976':['MN','Mongolia'],'977':['NP','Nepal'],'992':['TJ','Tajikistan'],'993':['TM','Turkmenistan'],'994':['AZ','Azerbaijan'],'998':['UZ','Uzbekistan']};
+const flagE=iso=>iso.replace(/./g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
+function waCountry(w){const n=waN(w);if(!n||n.length<8)return{k:'?',nm:'Belum diketahui',f:'❔'};for(const L of [1,2,3]){const e=CC[n.slice(0,L)];if(e)return{k:e[0],nm:e[1],f:flagE(e[0])}}return{k:'+'+n.slice(0,3),nm:'Negara lain (+'+n.slice(0,3)+')',f:'🌐'}}
+function negaraBox(ck,L){
+ const os=orders.filter(o=>o.status!=='Batal'&&pkey(o.masuk||day(0))[0]===ck);
+ if(!os.length)return `<h2>Negara pemesan ${L[0]}</h2><p class="mute">Belum ada pesanan pada periode ini.</p>`;
+ const g={};os.forEach(o=>{const c=waCountry(o.wa),x=g[c.k]||(g[c.k]={...c,n:0,v:0,cu:new Map()});x.n++;x.v+=+o.harga||0;const key=waN(o.wa)||o.id;(x.cu.get(key)||x.cu.set(key,[]).get(key)).push(o)});
+ const rows=Object.values(g).sort((a,b)=>(a.k==='?')-(b.k==='?')||b.n-a.n||b.v-a.v),tn=os.length,tv=os.reduce((t,o)=>t+(+o.harga||0),0);
+ const known=rows.filter(r=>r.k!=='?').length;
+ return `<h2>Negara pemesan ${L[0]}</h2><div class="mute">Dikenali dari kode nomor WA (asal nomor, bukan lokasi pasti). ${known} negara.</div>
+ <div class="ngl">${rows.map(r=>{const pc=Math.round(r.n/tn*100);return `<details class="ng"><summary><span class="ngf">${r.f}</span><span class="ngn"><b>${esc(r.nm)}</b><small>${r.n} pesanan · ${r.cu.size} pelanggan · ${rp(r.v)}</small><i class="ngb"><u style="width:${Math.max(pc,3)}%"></u></i></span><span class="ngp">${pc}%</span></summary><div class="ngd">${[...r.cu.entries()].map(([k,l])=>`<button class="tr2" ${l[0].wa&&waN(l[0].wa)?`data-cu="${k}"`:`data-edit="${esc(l[0].id)}"`}><span><b>${esc(l[0].wa&&waN(l[0].wa)?fmtWa(k):(l[0].logo||l[0].nama))}</b><br><span class="mute">${esc(l[0].wa&&waN(l[0].wa)?l.map(o=>o.logo||o.nama).slice(0,3).join(', '):l[0].id+' · isi nomor WA')}</span></span><b>${l.length}x</b></button>`).join('')}</div></details>`}).join('')}</div>
+ <div class="mute" style="margin:6px 0 12px">Total ${tn} pesanan, ${rp(tv)}.${g['?']?' Isi nomor WA yang kosong supaya laporan lebih akurat.':''}</div>`}
 function renderRecap(){
  const g={},get=s=>{const[k,l]=pkey(s);return g[k]||(g[k]={k,l,n:0,v:0,p:0,u:0,ud:0,ub:0})};
  orders.filter(o=>o.status!=='Batal').forEach(o=>{const x=get(o.masuk||day(0));x.n++;x.v+=+o.harga||0;x.u+=sisa(o);if((+o.dp||0)>0)x.ud+=sisa(o);else x.ub+=sisa(o)});
@@ -915,6 +945,7 @@ function renderRecap(){
  <div class="rbig"><span>Uang masuk ${L[0]}</span><b>${rp(cur.p)}</b><small>Uang yang benar-benar sudah diterima</small></div>
  <div class="rtwo"><div><span>Pesanan baru ${L[0]}</span><b>${cur.n} pesanan</b><small>Total harga ${rp(cur.v)}</small></div><div class="wr"><span>Belum dibayar</span><b>${rp(cur.u)}</b><small>dari pesanan baru ini</small></div></div>
  ${dn}
+ ${negaraBox(ck,L)}
  <div class="ubl"><h2>Belum lunas ${L[0]} (${ub.length})</h2></div>
  ${ub.map(o=>`<button class="card" data-edit="${esc(o.id)}"><div class="r"><b>${esc(o.logo||o.nama)}</b><b class="rd">${rp(sisa(o))}</b></div><div class="r"><span class="mute">${esc(o.id)}, ${esc(o.nama)}</span><span class="ubk ${(+o.dp||0)>0?'d':'b'}">${(+o.dp||0)>0?'DP':'Belum bayar'}</span></div><div class="mute">${(+o.dp||0)>0?'Sudah bayar '+rp(o.dp)+' dari '+rp(o.harga):'Belum bayar sama sekali (harga '+rp(o.harga)+')'}</div></button>`).join('')||'<p class="mute">Semua pesanan pada periode ini sudah lunas.</p>'}
  ${allU.length?`<button class="btn ghost" data-go="tgh">Total tagihan semua periode: ${rp(allS)} (${allU.length} pesanan) ›</button>`:''}
