@@ -431,7 +431,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
  .ckg{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:960px){
- #v-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}
+ #v-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 18px;align-items:start}
  #v-home>.tw,#v-home>.hbg{grid-column:1}
  #v-home>.rkq{grid-column:2;grid-row:1/span 2;margin-top:4px}
  #v-home>.note,#v-home>.pnote,#v-home>p{grid-column:1/-1}
@@ -462,12 +462,38 @@ body[data-v="form"] #fabMenu,body[data-v="inv"] #fabMenu,body[data-v="login"] #f
 .hubs{font-size:12px;color:var(--mute);margin-top:auto}.hubs.late{color:#D64545;font-weight:700}
 .hubg{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px;color:#fff;background:var(--hu)}
 body[data-v="ck"][data-cks="detail"] .fab,body[data-v="ck"][data-cks="form"] .fab,body[data-v="ck"][data-cks="rekap"] .fab,body[data-v="ck"][data-cks="detail"] #fabMenu,body[data-v="ck"][data-cks="form"] #fabMenu,body[data-v="ck"][data-cks="rekap"] #fabMenu{display:none}
+
+.dkhero{margin-top:14px;padding:20px 20px 18px;border-radius:26px;color:#fff;background:linear-gradient(155deg,#243f77,#101D35);box-shadow:0 14px 24px rgba(20,35,75,.25)}
+.dkbig{display:flex;align-items:baseline;gap:10px}.dkbig b{font-size:60px;line-height:1;color:#F2C46B;font-weight:800}.dkbig span{font-size:18px;font-weight:600;color:#C5CBD5}
+.dksub{margin-top:4px;font-size:15px;color:#E8ECF3}.dksub b{font-size:17px}
+.dkch{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dkch span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.12)}.dkch .new{background:rgba(242,196,107,.2);color:#F2C46B}
+.dkch i,.dkk i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.dkbd{background:#2a63bf;fill:#2a63bf}.dkbc{background:#c98a1b;fill:#c98a1b}
+.dkg{display:grid;gap:14px;margin-top:14px}
+.dkcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;box-shadow:0 10px 18px rgba(20,35,75,.1)}.dkcard h2{margin:0 0 10px;font-size:15px}
+.dkr{border-top:1px solid var(--line)}.dkr:first-child{border-top:0}
+.dkr summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.dkr summary::-webkit-details-marker{display:none}
+.dkno{width:18px;text-align:right;font-size:12px;color:var(--mute);font-weight:700}.dkf{font-size:24px;line-height:1}
+.dkn{flex:1;min-width:0}.dkn b{display:block;font-size:14px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkb{display:flex;height:7px;border-radius:5px;background:var(--line);overflow:hidden}.dkb u{display:block;height:100%;text-decoration:none}
+.dkc{font-size:17px;font-weight:800;min-width:30px;text-align:right}
+.dkd{padding:0 0 12px 28px}.dkh{font-size:12px;font-weight:700;color:var(--mute);margin:8px 0 2px}
+.dkdn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dkdn svg{width:150px;height:150px;flex:none}
+.dkt1{font-size:30px;font-weight:800;fill:var(--ink)}.dkt2{font-size:11px;fill:var(--mute)}
+.dkleg{list-style:none;margin:0;padding:0;flex:1;min-width:150px;display:grid;gap:7px}.dkleg li{display:flex;align-items:center;gap:8px;font-size:13px}.dkleg li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dkleg i{width:10px;height:10px;border-radius:50%;flex:none}
+.dkgr{width:100%;height:auto;display:block}.dkax{font-size:9px;fill:var(--mute)}.dkln{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.dkdot{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.dkk{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px;font-size:12px;color:var(--mute)}.dkk span{display:inline-flex;align-items:center;gap:6px}.dkli{width:14px!important;height:2px!important;border-radius:2px!important;background:var(--ink)}
+@media (min-width:768px){.dkg{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.dk-rank{grid-column:1;grid-row:1/span 3}.dk-donut,.dk-grow,.dk-cek{grid-column:2}.dkhero{padding:26px 28px}.dkbig b{font-size:76px}}
+
+@media (min-width:768px){.dp{flex:0 1 380px}header{justify-content:flex-start;gap:14px}.bell{margin-left:auto}}
+@media (min-width:1200px){header,main{max-width:1120px}nav{width:min(840px,calc(100% - 24px))}.fab{right:max(22px,calc(50% - 560px))}.ckg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="devBanner" hidden>VERSI UJI. Data di sini hanya contoh dan terpisah dari database asli.</div>
 <header><div class="bw"><div class="brand">FARROYA</div><div class="adm">ADMIN</div></div><button class="dp" data-ktg="today" aria-label="Deadline hari ini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span id="hdDate"></span></button><button class="bell" data-ktg="late" aria-label="Peringatan terlambat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg></button></header>
 <main>
+  <div id="bkr"></div>
   <section id="v-home"></section>
   <section id="v-login" hidden>
     <h1>Masuk</h1><p class="mute">Khusus admin Farroya.</p>
@@ -480,6 +506,7 @@ body[data-v="ck"][data-cks="detail"] .fab,body[data-v="ck"][data-cks="form"] .fa
   <section id="v-recap" hidden></section>
   <section id="v-more" hidden></section>
   <section id="v-pes" hidden></section>
+  <section id="v-dunia" hidden></section>
   <section id="v-cust" hidden></section>
   <section id="v-set" hidden></section>
   <section id="v-cat" hidden></section>
@@ -649,8 +676,8 @@ const card=o=>{const d=dl(o),s=SCI[o.status]??0,p=BAYAR.indexOf(o.bayar),lt=isLa
  return `<button class="card s${s}${done?' done':''}${lt?' tlt':''}${k?' kilat':''}" data-edit="${esc(o.id)}">${lab?`<div class="lb2">${lab}</div>`:''}<div class="r"><b>${esc(o.logo||o.nama)}</b><span class="mute">${esc(o.id)}</span></div>${o.logo?`<div class="mute">Pemesan: ${esc(o.nama)}</div>`:''}${waN(o.wa)?'':'<div><span class="nwb">WA BELUM DIISI</span></div>'}<div class="mute">${esc(o.jenis)}, ${esc(o.paket)}</div><div class="bd"><span class="b s${s}">${esc(o.status)}</span><span class="b p${p}">${esc(o.bayar)}</span></div>${prog(o)}<div class="r"><span class="${lt||d.late?'late':d.soon?'soon':'mute'}">${d.t}</span><b>${o.status==='Batal'?'Batal':sisa(o)>0?'Sisa '+rp(sisa(o)):'Lunas'}</b></div></button>`};
 
 const IC=(d,w)=>`<svg width="${w||18}" height="${w||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const P={cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',bar:'M5 20V10M12 20V4M19 20v-7',bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',doc:'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6',wal:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M16.5 14.5h.01',usr:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4'};
-const tiles=()=>[['data-go="ck"','box','Cetak'],['data-inv="1"','doc','Invoice'],['data-go="tgh"','wal','Tagihan'],['data-go="fl"','usr','Freelancer'],['data-go="cust"','usr','Pelanggan'],['data-go="set"','set','Pengaturan']].map(([a,i,t])=>`<button class="mt" ${a}>${IC(P[i],22)}${t}</button>`).join('');
+const P={globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21M12 3C9.5 5.5 8.2 8.5 8.2 12S9.5 18.5 12 21',cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',bar:'M5 20V10M12 20V4M19 20v-7',bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',doc:'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6',wal:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18M16.5 14.5h.01',usr:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0',set:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4'};
+const tiles=()=>[['data-go="ck"','box','Cetak'],['data-inv="1"','doc','Invoice'],['data-go="tgh"','wal','Tagihan'],['data-go="fl"','usr','Freelancer'],['data-go="dunia"','globe','Keliling Dunia'],['data-go="cust"','usr','Pelanggan'],['data-go="set"','set','Pengaturan']].map(([a,i,t])=>`<button class="mt" ${a}>${IC(P[i],22)}${t}</button>`).join('');
 const dd=s=>Math.round((new Date(s+'T00:00:00')-new Date(day(0)+'T00:00:00'))/864e5);
 let dtab='today';
 const trow=o=>{const lt=isLate(o),k=isKilat(o);return `<div class="tr${k?' kl2':''}${lt?' tlt':''}"><button class="tb" data-edit="${esc(o.id)}"><span class="r"><b>${k?BOLT+' ':''}${esc(o.logo||o.nama)}</b><span class="mute">${o.jam?esc(String(o.jam).replace(':','.')):'tanpa jam'}</span></span><span class="mute">${o.logo?esc(o.nama)+', ':''}${esc(o.paket)}</span><span class="bd"><span class="b s${SCI[o.status]??0}">${esc(o.status)}</span>${lt?`<span class="tl">TERLAMBAT ${esc(lateTxt(o))}</span>`:''}</span></button>${ACT(o)?`<button class="qa p" data-st="${esc(nextSt(o))}" data-id="${esc(o.id)}">${o.status==='Siap Kirim'?'Tandai selesai':'Lanjut: '+esc(nextSt(o))}</button>`:''}</div>`};
@@ -701,7 +728,7 @@ function renderKtg(){
  $('#v-ktg').innerHTML=h+pNote();
 }
 function bkRemind(){let d='';try{d=localStorage.getItem(BKK)||''}catch(e){}const n=d?ckDiff(d,day(0)):null;if(n!==null&&n<7)return '';
- return `<div class="note" style="margin:0 0 12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><span><b>Waktunya backup data</b><br><span class="mute">${n===null?'Belum pernah backup dari perangkat ini.':'Terakhir '+n+' hari lalu.'}</span></span><button class="btn" data-bk="1" type="button" style="width:auto;margin:0;padding:10px 16px">Backup</button></div>`}
+ return `<div class="note bkr" style="margin:0 0 12px;display:flex;align-items:center;gap:10px;justify-content:space-between"><span><b>Waktunya backup data</b><br><span class="mute">${n===null?'Belum pernah backup dari perangkat ini.':'Terakhir '+n+' hari lalu.'}</span></span><button class="btn" data-bk="1" type="button" style="width:auto;margin:0;padding:10px 16px">Backup</button></div>`}
 function renderHome(){
  const C=cats(),td=day(0),ids=new Set(orders.map(o=>o.id));
  const nilai=orders.filter(o=>o.masuk===td&&o.status!=='Batal').reduce((a,o)=>a+(+o.harga||0),0);
@@ -722,7 +749,8 @@ function renderHome(){
  const LG=bkLedger().filter(e=>e.t===td),mD=LG.filter(e=>e.a==='masuk'&&e.u==='design'),mC=LG.filter(e=>e.a==='masuk'&&e.u==='cetak'),kl=LG.filter(e=>e.a==='keluar'),sm=a=>a.reduce((t,e)=>t+e.j,0),nl=a=>new Set(a.map(e=>e.k.split(' · ')[0])).size;
  const nm=orders.filter(o=>o.masuk===td&&o.status!=='Batal'),nc=ckLoaded&&!ckErr?ckRows.filter(r=>r.tgl_masuk===td&&r.status!=='Batal'):[];
  const rr=LG.map(e=>`<div class="qr"><span class="qn">${esc(e.k.split(' · ')[0])}<small>${esc(e.k.split(' · ').slice(1).join(' · '))}${e.d?' · '+esc(e.d):''}</small></span><span class="qtg ${e.a==='tarik'?'p':e.u==='design'?'d':'c'}">${e.a==='tarik'?'PRIBADI':e.u==='design'?'DESIGN':'CETAK'}</span><b class="${e.a==='masuk'?'':'qmin'}">${e.a==='masuk'?'+':'−'}${rp(e.j)}</b></div>`).join('');
- $('#v-home').innerHTML=bkRemind()+`<details class="tw"><summary class="twh"><span class="twt"><b>Tugas hari ini</b><small>${sub}</small></span><span class="twc">${tg.length}</span><span class="twa">›</span></summary><div class="twb">${twr||'<div class="rhe">Tidak ada tugas. Santai dulu.</div>'}</div></details>
+ $('#bkr').innerHTML=bkRemind();
+ $('#v-home').innerHTML=`<details class="tw"><summary class="twh"><span class="twt"><b>Tugas hari ini</b><small>${sub}</small></span><span class="twc">${tg.length}</span><span class="twa">›</span></summary><div class="twb">${twr||'<div class="rhe">Tidak ada tugas. Santai dulu.</div>'}</div></details>
  <div class="hbg">${tcell('late','red',C.late.length,'Terlambat')}${tcell('today','gold',C.today.length,'Deadline')}${tcell('tmr','green',C.tmr.length,'Besok')}${tcell('proc','blue',C.proc.length,'Proses')}${tcell('kilat','pink',C.kilat.length,'Kilat')}${tcell('done','mint',C.done.length,'Selesai')}</div>
  <div class="gl rkq"><div class="rqh"><b>Rekap hari ini</b></div>
  <div class="qs">Uang masuk hari ini</div><div class="qbig">${rp(sm(mD)+sm(mC))}</div>
@@ -847,15 +875,15 @@ function renderList(){
  {const lb=$('#lBack');if(lb)lb.hidden=invMode}
  $('#count').textContent=invMode?'Pilih pesanan untuk dibuatkan invoice':r.length+' pesanan';
 }
-const VIEWS=['home','pes','deadline','list','recap','more','cust','set','cat','gcal','rkd','tgh','fl','ck','buku','ktg','form','inv','login'];
+const VIEWS=['home','pes','dunia','deadline','list','recap','more','cust','set','cat','gcal','rkd','tgh','fl','ck','buku','ktg','form','inv','login'];
 function go(v){
- const prev=view;if(v==='ck'&&prev!=='ck')ckFrom=prev==='pes'?'pes':prev==='cust'?'cust':'more';if(v==='cust'&&prev==='ck'&&ckFrom==='cust')custBack=true;
+ const prev=view;if(v==='dunia'&&prev!=='dunia')dkSub='main';if(v==='ck'&&prev!=='ck')ckFrom=prev==='pes'?'pes':prev==='cust'?'cust':'more';if(v==='cust'&&prev==='ck'&&ckFrom==='cust')custBack=true;
  view=v;if(v!=='list')invMode=false;if(v==='cust'&&!custBack){custKey='';custU=''}custBack=false;
- document.body.classList.toggle('out',v==='login');document.body.dataset.v=v;
+ document.body.classList.toggle('out',v==='login');{const b=$('#bkr');if(b)b.hidden=v!=='home'}document.body.dataset.v=v;
  VIEWS.forEach(k=>$('#v-'+k).hidden=k!==v);
- const nk={pes:'list',cust:'cust',rkd:'recap',tgh:'recap',fl:'more',ck:ckFrom==='pes'?'list':ckFrom==='cust'?'cust':'more',buku:'recap',ktg:'home',set:'more',cat:'more',gcal:'more',inv:'list',form:'list'}[v]||v;
+ const nk={dunia:'more',pes:'list',cust:'cust',rkd:'recap',tgh:'recap',fl:'more',ck:ckFrom==='pes'?'list':ckFrom==='cust'?'cust':'more',buku:'recap',ktg:'home',set:'more',cat:'more',gcal:'more',inv:'list',form:'list'}[v]||v;
  document.querySelectorAll('nav button[id]').forEach(b=>b.classList.toggle('on',b.id==='n-'+nk));
- const R={home:renderHome,pes:renderPes,deadline:renderDeadline,recap:renderRecap,rkd:renderRkd,tgh:renderTgh,fl:renderFl,ck:ckRender,buku:bkRender,ktg:renderKtg,more:renderMore,cust:renderCust,set:renderSet,cat:renderCat,gcal:renderGcal,list:()=>{$('#q').value=q;renderList()}};
+ const R={home:renderHome,pes:renderPes,dunia:renderDunia,deadline:renderDeadline,recap:renderRecap,rkd:renderRkd,tgh:renderTgh,fl:renderFl,ck:ckRender,buku:bkRender,ktg:renderKtg,more:renderMore,cust:renderCust,set:renderSet,cat:renderCat,gcal:renderGcal,list:()=>{$('#q').value=q;renderList()}};
  if(R[v])R[v]();navBadge();
  window.scrollTo(0,0);
 }
@@ -1371,6 +1399,7 @@ function ckForm(){
  $('#v-ck').innerHTML=`<button class="btn ghost" data-ckcancel="1" style="margin-top:0">‹ Batal</button><h1 style="margin-top:12px">${o?'Ubah pesanan cetak':'Pesanan cetak baru'}</h1>
  <div class="fld"><label for="ck_wa">Nomor WhatsApp (wajib)</label><input id="ck_wa" inputmode="tel" value="${esc(r.wa)}" placeholder="08xx atau +62xx" autocomplete="off"></div>
  <div class="fld"><label for="ck_lem">Nama lembaga (wajib)</label><input id="ck_lem" value="${esc(r.lembaga)}" autocomplete="off"></div>
+ <div class="fld"><label for="ck_neg">Negara lembaga</label><select id="ck_neg">${negOpts(o&&o.negara||'')}</select><input id="ck_neg2" placeholder="Tulis nama negara" hidden style="margin-top:6px" autocomplete="off"><div class="mute" id="ck_negh" style="margin-top:4px"></div></div>
  <div class="fld"><label for="ck_prod">Produk</label>${ckSel('ck_prod','produk',r.produk)}</div>
  <div class="fld"><label for="ck_ven">Vendor</label>${ckSel('ck_ven','vendor',r.vendor)}</div>
  <div class="row2"><div class="fld"><label for="ck_jml">Jumlah (pcs)</label><input id="ck_jml" type="number" inputmode="numeric" min="1" value="${esc(r.jumlah)}"></div><div class="fld"><label for="ck_masuk">Tanggal masuk</label><input id="ck_masuk" type="date" value="${esc(r.tgl_masuk)}"></div></div>
@@ -1381,6 +1410,7 @@ function ckForm(){
  <div class="fld"><label for="ck_cat">Catatan (opsional)</label><input id="ck_cat" value="${esc(r.catatan||'')}" autocomplete="off"></div>
  <div id="ck_prev" class="card" style="cursor:default"></div><p class="err" id="ckErr" role="alert"></p>
  <button class="btn" data-cksave="1" style="margin:0">${o?'Simpan perubahan':'Simpan pesanan cetak'}</button>`;
+ ckNegT=!!(o&&o.negara);if(!ckNegT)ckNegAuto();else{const h=$('#ck_negh');if(h)h.textContent='Sudah dikonfirmasi.'}
  ckPrevUpd()}
 function ckRead(){
  const g=id=>($('#'+id)||{}).value||'',n=id=>Math.max(0,Math.round(+g(id)||0)),pv=(id)=>g(id)==='__x'?g(id+'2').trim():g(id);
@@ -1400,6 +1430,7 @@ async function ckSave(){
  const q=ckEditId?await sb.from('cetak_pesanan').update(r).eq('id',ckEditId).select():await sb.from('cetak_pesanan').insert({...r,status:'Desain'}).select();
  b.disabled=false;
  if(q.error){e.textContent='Gagal menyimpan: '+q.error.message;return}
+ {const nid=ckEditId||(q.data&&q.data[0]&&q.data[0].id),nv=ckNegVal();if(nid&&nv)await dkSaveNeg(nid,nv)}
  await ckLoad();const id=ckEditId||(q.data&&q.data[0]&&q.data[0].id);ckEditId=null;ckOpen=id;ckSub='detail';ckRender();toast('Pesanan cetak disimpan')}
 function ckDetail(){
  const r=ckRows.find(x=>ckSame(x.id,ckOpen)),c=ckCalc(r),ks=ckKas.filter(k=>ckSame(k.cetak_id,r.id)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||b.id-a.id),i=CKST.indexOf(r.status),n=waN(r.wa);
@@ -1492,11 +1523,163 @@ function ckInput(e){
  const id=e.target.id||'';if(id.indexOf('ck_')!==0)return;
  if(id==='ck_prod'||id==='ck_ven'){const x=$('#'+id+'2');x.hidden=e.target.value!=='__x';if(!x.hidden)x.focus()}
  if(id==='ck_biaya')ckTouched=true;
+ if(id==='ck_lem'||id==='ck_wa')ckNegAuto();
+ if(id==='ck_neg'){ckNegT=true;const x=$('#ck_neg2');x.hidden=e.target.value!=='__x';if(!x.hidden)x.focus();const h=$('#ck_negh');if(h)h.textContent=''}
  if(id==='ck_prod'||id==='ck_jml')ckAutoBiaya();
  ckPrevUpd()}
 
 $('#v-ck').addEventListener('click',ckClick);$('#v-ck').addEventListener('input',ckInput);$('#v-ck').addEventListener('change',ckInput);
 $('#v-cust').addEventListener('click',e=>{const t=e.target.closest('[data-ckopen]');if(t){ckOpen=t.dataset.ckopen;ckSub='detail';go('ck')}});
+/* ===== Farroya Keliling Dunia: negara pemesan Design (nomor WA) dan Cetak (negara lembaga) ===== */
+const NEGX={US:'Amerika Serikat',CA:'Kanada',RU:'Rusia',KZ:'Kazakhstan',MR:'Mauritania',SN:'Senegal',NG:'Nigeria',GH:'Ghana',CH:'Swiss',SE:'Swedia',NO:'Norwegia',AT:'Austria',BE:'Belgia',IE:'Irlandia',PT:'Portugal',PL:'Polandia',UA:'Ukraina',FI:'Finlandia',DK:'Denmark',GR:'Yunani',CZ:'Ceko',HU:'Hungaria',RO:'Rumania',DJ:'Djibouti',SO:'Somalia'};
+const NEGM=(()=>{const m={};Object.values(CC).forEach(([k,n])=>{m[k]=n});Object.assign(m,NEGX);return m})();
+const NEGI=(()=>{const m={};Object.entries(NEGM).forEach(([k,n])=>{m[n]=k});m['Amerika/Kanada']='US';m['Rusia/Kazakhstan']='RU';return m})();
+const negFlag=n=>NEGI[n]?flagE(NEGI[n]):'🌐';
+const NEGP=['Indonesia','Mesir','Malaysia','Arab Saudi','Sudan','Yaman','Yordania','Maroko','Tunisia','Turki','Suriah','Irak','Singapura','Brunei','Australia','Inggris','Amerika Serikat','Jepang','Korea Selatan','China'];
+const NEGL=(()=>{const all=[...new Set(Object.values(NEGM))],pre=NEGP.filter(n=>all.includes(n)),rest=all.filter(n=>!pre.includes(n)).sort((a,b)=>a.localeCompare(b,'id'));return[...pre,...rest]})();
+const NKW=[
+[/\bindonesia(n)?\b/i,'Indonesia'],
+[/brunei|\bubd\b|unissa/i,'Brunei'],
+[/azhar|kairo|cairo|mesir|egypt|ain shams|iskandar|alexandria|mansoura|tanta|zagazig/i,'Mesir'],
+[/universiti|malaya|\bukm\b|\butm\b|\biium\b|\biiium\b|\bupm\b|\buitm\b|malaysia|kuala lumpur|selangor|kelantan|terengganu|sarawak|\busm\b|\bunimas\b|penang/i,'Malaysia'],
+[/madinah|medina|umm al.?qura|ummul qura|king (saud|abdul|fahd|khalid)|riyadh|riyad|jeddah|jiddah|makkah|mekah|saudi/i,'Arab Saudi'],
+[/sudan|khartoum|khartum|omdurman|afrika internasional|international university of africa|neelain|nilein/i,'Sudan'],
+[/maroko|morocc|\bmaroc\b|karaouiy|qarawiyyin|karawiyyin|mohammed v|hassan ii|\brabat\b|casablanca|\bfes\b|\bfez\b/i,'Maroko'],
+[/tunis|zaitun|zeitouna|zaytuna/i,'Tunisia'],
+[/yarmouk|yordania|jordan|\bamman\b|mu'?tah|al.?bayt/i,'Yordania'],
+[/damascus|damaskus|suriah|syria|aleppo|halab/i,'Suriah'],
+[/baghdad|bagdad|irak|iraq|mosul|basra/i,'Irak'],
+[/yemen|yaman|tarim|hadramaut|hadhramaut|ahgaff|sana'?a|\baden\b|dar al.?mustafa|darul mustafa/i,'Yaman'],
+[/turki|turkey|turkiye|istanbul|ankara|marmara|bogazici|sakarya|izmir|konya|selcuk|erciyes|karabuk/i,'Turki'],
+[/pakistan|islamabad|lahore|karachi|peshawar/i,'Pakistan'],
+[/\bindia\b|new delhi|aligarh|jamia millia|mumbai|deoband/i,'India'],
+[/\biran\b|tehran|teheran|\bqom\b|mashhad/i,'Iran'],
+[/qatar|doha/i,'Qatar'],[/kuwait/i,'Kuwait'],[/\boman\b|muscat/i,'Oman'],[/emirat|dubai|abu dhabi|sharjah|\buae\b/i,'Uni Emirat Arab'],
+[/lebanon|libanon|beirut/i,'Lebanon'],[/libya|tripoli/i,'Libya'],[/aljazair|algeria|algiers/i,'Aljazair'],
+[/palestin|gaza|al.?quds|hebron/i,'Palestina'],
+[/singapore|singapura|nanyang|\bnus\b|\bntu\b|\bsmu\b/i,'Singapura'],
+[/thailand|\bthai\b|bangkok|chulalongkorn|mahidol|songkla|fatoni|pattani|yala/i,'Thailand'],
+[/philippine|filipina|manila|mindanao|ateneo/i,'Filipina'],
+[/japan|jepang|tokyo|kyoto|osaka|waseda|keio|nagoya|tohoku|hokkaido|kyushu|tsukuba/i,'Jepang'],
+[/korea|seoul|kaist|yonsei|postech|hanyang|busan|pusan/i,'Korea Selatan'],
+[/china|tiongkok|beijing|peking|tsinghua|fudan|shanghai|zhejiang|wuhan|nanjing|guangzhou|sun yat/i,'China'],
+[/hong kong/i,'Hong Kong'],[/taiwan|taipei/i,'Taiwan'],
+[/australia|melbourne|sydney|monash|unsw|\banu\b|queensland|adelaide|curtin|murdoch|\brmit\b|deakin|macquarie|\bperth\b|griffith/i,'Australia'],
+[/new zealand|selandia|auckland|otago|wellington|massey|waikato/i,'Selandia Baru'],
+[/oxford|cambridge|london|\bucl\b|imperial college|manchester|edinburgh|glasgow|warwick|durham|bristol|leeds|sheffield|birmingham|nottingham|liverpool|\buk\b|united kingdom|inggris|england|\bsoas\b|king'?s college/i,'Inggris'],
+[/harvard|\bmit\b|stanford|columbia|\byale\b|princeton|\bucla\b|berkeley|amerika|united states|\busa\b|cornell|georgetown|chicago|michigan|purdue|\bohio\b|texas|florida|georgia tech|arizona|massachusetts/i,'Amerika Serikat'],
+[/canada|kanada|toronto|mcgill|british columbia|waterloo|alberta|ottawa/i,'Kanada'],
+[/amsterdam|leiden|delft|utrecht|groningen|belanda|netherlands|wageningen|rotterdam|eindhoven|nijmegen|maastricht/i,'Belanda'],
+[/germany|jerman|heidelberg|berlin|munich|m[uü]nchen|dresden|\bbonn\b|hamburg|frankfurt|freiburg|t[uü]bingen|g[oö]ttingen|\brwth\b|aachen|stuttgart/i,'Jerman'],
+[/france|prancis|paris|sorbonne|\blyon\b|strasbourg|toulouse|bordeaux/i,'Prancis'],
+[/italia|italy|\broma\b|\brome\b|milan|bologna|padova|sapienza/i,'Italia'],
+[/spain|spanyol|madrid|barcelona|granada|sevilla/i,'Spanyol'],
+[/russia|rusia|moscow|moskow|\bkazan\b|petersburg|\brudn\b/i,'Rusia'],
+[/kazakhstan|almaty|astana/i,'Kazakhstan'],[/uzbekistan|tashkent|samarkand|bukhara/i,'Uzbekistan'],
+[/bangladesh|dhaka/i,'Bangladesh'],[/vietnam|hanoi|ho chi minh/i,'Vietnam'],[/kamboja|cambodia|phnom penh/i,'Kamboja'],[/myanmar|yangon/i,'Myanmar'],
+[/senegal|dakar/i,'Senegal'],[/nigeria|lagos|ibadan/i,'Nigeria'],[/ghana|accra/i,'Ghana'],[/mauritania|nouakchott/i,'Mauritania'],
+[/ethiopia|addis/i,'Ethiopia'],[/kenya|nairobi/i,'Kenya'],[/tanzania|zanzibar|dar es salaam/i,'Tanzania'],[/south africa|afrika selatan|cape town|witwatersrand|pretoria/i,'Afrika Selatan'],
+[/universitas|\buin\b|\biain\b|\bstai\b|\bstain\b|\bstit\b|\bstie\b|institut|politeknik|akademi|sekolah tinggi|pesantren|pondok|madrasah|\bsma\b|\bsmk\b|\bsmp\b|\bmts\b|\bui\b|\bugm\b|\bitb\b|\bipb\b|\bunair\b|\bundip\b|\bunpad\b|\bunhas\b|\bits\b|\bumm\b|\bump\b|\bums\b|\buii\b|\bunesa\b|\bunj\b|\bunnes\b|\buny\b|\buns\b/i,'Indonesia']];
+const normLem=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+function negMem(){const c={};ckRows.forEach(r=>{if(!r.negara)return;const k=normLem(r.lembaga);if(!k)return;(c[k]||(c[k]={}))[r.negara]=((c[k]||{})[r.negara]||0)+1});const m={};Object.entries(c).forEach(([k,o])=>{m[k]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]});return m}
+function negGuess(r,mem){
+ const k=normLem(r.lembaga);mem=mem||negMem();
+ if(k&&mem[k])return{nm:mem[k],src:'ingatan pesanan sebelumnya'};
+ for(const[re,n]of NKW)if(re.test(r.lembaga||''))return{nm:n,src:'nama lembaga'};
+ const w=waCountry(r.wa);if(w.k!=='?'&&!/^Negara lain/.test(w.nm))return{nm:w.nm==='Amerika/Kanada'?'Amerika Serikat':w.nm==='Rusia/Kazakhstan'?'Rusia':w.nm,src:'kode nomor WA'};
+ return{nm:'',src:''}}
+function dkData(){
+ const rows=[];
+ orders.filter(o=>o.status!=='Batal').forEach(o=>{const c=waCountry(o.wa);rows.push({nm:c.k==='?'?'':c.nm,u:'d',id:o.id,wa:waN(o.wa),lbl:o.logo||o.nama||o.id,tgl:o.masuk||'',ok:true})});
+ if(ckLoaded&&!ckErr){const mem=negMem();ckRows.filter(r=>r.status!=='Batal').forEach(r=>{const g=r.negara?{nm:r.negara}:negGuess(r,mem);rows.push({nm:g.nm,u:'c',id:r.id,wa:waN(r.wa),lbl:r.lembaga||ckCode(r.id),tgl:r.tgl_masuk||'',ok:!!r.negara})})}
+ return rows}
+function dkAgg(rows){
+ const by={};let unk=0;
+ rows.forEach(r=>{if(!r.nm){unk++;return}const x=by[r.nm]||(by[r.nm]={nm:r.nm,d:[],c:[],first:'9999'});(r.u==='d'?x.d:x.c).push(r);if(r.tgl&&r.tgl<x.first)x.first=r.tgl});
+ const L=Object.values(by).map(x=>({...x,n:x.d.length+x.c.length})).sort((a,b)=>b.n-a.n||a.nm.localeCompare(b.nm,'id'));
+ return{L,unk,total:L.reduce((t,x)=>t+x.n,0)}}
+const DKC=['#2a63bf','#c98a1b','#2f9e7a','#b14f7a','#7a5bc9','#d6584f','#8a93a3'];
+function dkDonut(L,total){
+ const top=L.slice(0,6),rest=total-top.reduce((t,x)=>t+x.n,0),seg=top.map((x,i)=>({nm:x.nm,n:x.n,c:DKC[i]}));
+ if(rest>0)seg.push({nm:'Negara lainnya',n:rest,c:DKC[6]});
+ const R=52,C=2*Math.PI*R;let off=0;
+ const arcs=seg.map(s=>{const len=s.n/total*C,a=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${s.c}" stroke-width="18" stroke-dasharray="${Math.max(0,len-1.5).toFixed(2)} ${(C-Math.max(0,len-1.5)).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"/>`;off+=len;return a}).join('');
+ return `<div class="dkdn"><svg viewBox="0 0 140 140" role="img" aria-label="Sebaran pesanan per negara"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--line)" stroke-width="18"/>${arcs}<text x="70" y="68" text-anchor="middle" class="dkt1">${L.length}</text><text x="70" y="86" text-anchor="middle" class="dkt2">negara</text></svg>
+ <ul class="dkleg">${seg.map(s=>`<li><i style="background:${s.c}"></i><span>${esc(s.nm)}</span><b>${Math.round(s.n/total*100)}%</b></li>`).join('')}</ul></div>`}
+const dkAddM=m=>{const d=new Date(m+'-01T00:00:00');d.setMonth(d.getMonth()+1);return d.toLocaleDateString('sv-SE').slice(0,7)};
+function dkGrow(rows,L){
+ const cur=day(0).slice(0,7);let min=cur;rows.forEach(r=>{const m=String(r.tgl||'').slice(0,7);if(m&&m<min)min=m});
+ let ms=[];for(let m=min;m<=cur&&ms.length<400;m=dkAddM(m))ms.push(m);
+ const cum=m=>L.filter(x=>x.first.slice(0,7)<=m).length,D={},Cc={};
+ rows.forEach(r=>{const m=String(r.tgl||'').slice(0,7);if(!m)return;(r.u==='d'?D:Cc)[m]=((r.u==='d'?D:Cc)[m]||0)+1});
+ ms=ms.slice(-12);const k=ms.length,W=360,H=120,pl=6,pr=34,top=18,bw=(W-pl-pr)/k,mx=Math.max(1,...ms.map(m=>(D[m]||0)+(Cc[m]||0))),mc=Math.max(1,L.length);
+ const lbl=m=>new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'short'});
+ let bars='',pts=[];
+ ms.forEach((m,i)=>{const x=pl+i*bw+bw*.18,w=bw*.64,hd=(D[m]||0)/mx*H*.9,hc=(Cc[m]||0)/mx*H*.9,y0=top+H;
+  bars+=`<rect class="dkbd" x="${x.toFixed(1)}" y="${(y0-hd).toFixed(1)}" width="${w.toFixed(1)}" height="${hd.toFixed(1)}" rx="2"/><rect class="dkbc" x="${x.toFixed(1)}" y="${(y0-hd-hc).toFixed(1)}" width="${w.toFixed(1)}" height="${hc.toFixed(1)}" rx="2"/>`;
+  bars+=`<text class="dkax" x="${(pl+i*bw+bw/2).toFixed(1)}" y="${top+H+13}" text-anchor="middle">${k>8&&i%2&&i<k-1?'':lbl(m)}</text>`;
+  pts.push([pl+i*bw+bw/2,top+H-cum(m)/mc*H*.9])});
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),lp=pts[pts.length-1];
+ return `<svg viewBox="0 0 ${W} ${top+H+20}" class="dkgr" role="img" aria-label="Pesanan per bulan dan jumlah negara">${bars}<path d="${line}" class="dkln" fill="none"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" class="dkdot"/>`).join('')}<text x="${(lp[0]+7).toFixed(1)}" y="${(lp[1]+3).toFixed(1)}" class="dkax" style="font-weight:700;fill:var(--ink)">${L.length}</text></svg>
+ <div class="dkk"><span><i class="dkbd"></i>Design</span><span><i class="dkbc"></i>Cetak</span><span><i class="dkli"></i>Jumlah negara</span></div>`}
+let dkSub='main',dkAll=false;
+function dkItems(x){
+ const cu={};x.d.forEach(r=>{const k=r.wa||r.id;(cu[k]||(cu[k]=[])).push(r)});
+ const dl=Object.values(cu).sort((a,b)=>b.length-a.length).slice(0,25),dn=Object.keys(cu).length;
+ const cl=[...x.c].sort((a,b)=>String(b.id).localeCompare(String(a.id),undefined,{numeric:true})).slice(0,25);
+ return (x.d.length?`<div class="dkh">Design · ${x.d.length} pesanan · ${dn} pelanggan</div>${dl.map(l=>`<button class="tr2" data-edit="${esc(l[0].id)}"><span><b>${esc(l[0].wa?fmtWa(l[0].wa):l[0].lbl)}</b><br><span class="mute">${esc(l.map(r=>r.lbl).slice(0,3).join(', '))}</span></span><b>${l.length}x</b></button>`).join('')}${dn>25?`<div class="mute">dan ${dn-25} pelanggan lain</div>`:''}`:'')+
+ (x.c.length?`<div class="dkh">Cetak · ${x.c.length} pesanan</div>${cl.map(r=>`<button class="tr2" data-ckopen="${r.id}"><span><b>${esc(r.lbl)}</b><br><span class="mute">${ckCode(r.id)}${r.ok?'':' · negara masih tebakan'}</span></span><b>1x</b></button>`).join('')}${x.c.length>25?`<div class="mute">dan ${x.c.length-25} pesanan lain</div>`:''}`:'')}
+function renderDunia(){
+ const el=$('#v-dunia');if(dkSub==='cek')return dkCek();
+ const rows=dkData(),{L,unk,total}=dkAgg(rows),cur=day(0).slice(0,7),nd=L.reduce((t,x)=>t+x.d.length,0),nc=total-nd;
+ const nw=L.filter(x=>x.first.slice(0,7)===cur),newC=nw.length&&nw.length<L.length?nw:[];
+ const pend=rows.filter(r=>r.u==='c'&&!r.ok).length,colMiss=ckLoaded&&!ckErr&&ckRows.length>0&&!ckRows.some(r=>'negara' in r);
+ const mx=Math.max(1,...L.map(x=>x.n)),shown=dkAll?L:L.slice(0,10);
+ if(!total){el.innerHTML=`<button class="btn ghost" data-go="more" style="margin-top:0">‹ Lainnya</button><h1 style="margin-top:12px">Farroya Keliling Dunia</h1><p class="mute empty">Belum ada pesanan yang negaranya dikenali.</p>`;return}
+ el.innerHTML=`<button class="btn ghost" data-go="more" style="margin-top:0">‹ Lainnya</button><h1 style="margin-top:12px">Farroya Keliling Dunia</h1><div class="mute">Dari mana saja pesanan datang. Dihitung dari jumlah pesanan, pesanan batal tidak ikut.</div>
+ <div class="dkhero"><div class="dkbig"><b>${L.length}</b><span>negara</span></div><div class="dksub"><b>${total}</b> pesanan dari seluruh dunia</div><div class="dkch"><span><i class="dkbd"></i>Design ${nd}</span><span><i class="dkbc"></i>Cetak ${nc}</span>${newC.length?`<span class="new">✦ ${newC.length} negara baru bulan ini: ${esc(newC.map(x=>x.nm).slice(0,3).join(', '))}${newC.length>3?' …':''}</span>`:''}</div></div>
+ <div class="dkg">
+ <div class="dkcard dk-rank"><h2>Peringkat negara</h2><div class="dklist">${shown.map((x,i)=>`<details class="dkr"><summary><span class="dkno">${i+1}</span><span class="dkf">${negFlag(x.nm)}</span><span class="dkn"><b>${esc(x.nm)}</b><i class="dkb"><u class="dkbd" style="width:${(x.d.length/mx*100).toFixed(1)}%"></u><u class="dkbc" style="width:${(x.c.length/mx*100).toFixed(1)}%"></u></i></span><span class="dkc">${x.n}</span></summary><div class="dkd">${dkItems(x)}</div></details>`).join('')}</div>
+  ${L.length>10?`<button class="qmore" data-dkall="1" type="button">${dkAll?'Tampilkan 10 teratas':'Tampilkan semua '+L.length+' negara'} ›</button>`:''}
+  ${unk?`<div class="mute" style="margin-top:8px">${unk} pesanan belum diketahui negaranya (nomor WA kosong atau tidak dikenali).</div>`:''}</div>
+ <div class="dkcard dk-donut"><h2>Sebaran pesanan</h2>${dkDonut(L,total)}</div>
+ <div class="dkcard dk-grow"><h2>Perkembangan 12 bulan</h2>${dkGrow(rows,L)}</div>
+ ${pend||colMiss?`<div class="dkcard dk-cek"><h2>Negara pesanan Cetak</h2><div class="mute">${colMiss?'Pilihan negara belum bisa disimpan karena SQL Negara belum dijalankan. Sementara ini negara ditebak otomatis.':pend+' pesanan Cetak negaranya masih tebakan.'}</div><button class="btn ghost" data-dkcek="1" type="button" style="margin-top:8px">Periksa dan konfirmasi ›</button></div>`:''}
+ </div>`}
+function negOpts(sel){const has=!sel||NEGL.includes(sel);return `<option value="">Pilih negara</option>${NEGL.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('')}${has?'':`<option selected>${esc(sel)}</option>`}<option value="__x">Lainnya (tulis sendiri)</option>`}
+function dkCek(){
+ const el=$('#v-dunia'),mem=negMem(),colMiss=ckRows.length>0&&!ckRows.some(r=>'negara' in r);
+ const P=ckRows.filter(r=>r.status!=='Batal'&&!r.negara).sort((a,b)=>String(b.id).localeCompare(String(a.id),undefined,{numeric:true}));
+ const gs=P.map(r=>({r,g:negGuess(r,mem)})),ng=gs.filter(x=>x.g.nm).length;
+ el.innerHTML=`<button class="btn ghost" data-dkback="1" style="margin-top:0">‹ Keliling Dunia</button><h1 style="margin-top:12px">Konfirmasi negara Cetak</h1><div class="mute">Negara yang tampil sudah ditebak dari nama lembaga atau nomor WA. Ubah kalau salah, lalu simpan. Negara yang disimpan akan diingat untuk lembaga yang sama.</div>
+ ${colMiss?'<div class="note" style="margin-top:10px">Kolom negara belum ada di database. Jalankan SQL Negara dulu, baru tombol Simpan bisa dipakai.</div>':''}
+ ${ng?`<button class="btn" data-dkacc="1" type="button" style="margin:12px 0 4px">Terima semua tebakan (${ng})</button>`:''}
+ ${gs.map(({r,g})=>`<div class="card" style="cursor:default;margin-top:10px"><div class="r"><b>${esc(r.lembaga)}</b><span class="mute">${ckCode(r.id)}</span></div><div class="mute">${esc(fmtWa(waN(r.wa))||'WA belum diisi')}${g.src?' · tebakan dari '+esc(g.src):' · belum bisa ditebak'}</div>
+ <div class="ckadd" style="grid-template-columns:1fr auto;margin-bottom:0"><select id="dkc_${r.id}">${negOpts(g.nm)}</select><button class="btn" data-dksave="${r.id}" type="button" style="margin:0;grid-column:auto">Simpan</button><input id="dkc_${r.id}2" placeholder="Tulis nama negara" hidden style="grid-column:1/-1" autocomplete="off"></div></div>`).join('')||'<p class="mute empty" style="margin-top:14px">Semua pesanan Cetak sudah dikonfirmasi negaranya.</p>'}`}
+async function dkSaveNeg(id,nm){
+ const e=await sb.from('cetak_pesanan').update({negara:nm}).eq('id',id);
+ if(e.error){toast(/negara/.test(e.error.message||'')?'Kolom negara belum ada. Jalankan SQL Negara dulu.':'Gagal: '+e.error.message);return false}
+ return true}
+async function dkClick(e){
+ const t=e.target.closest('[data-dkall],[data-dkcek],[data-dkback],[data-dksave],[data-dkacc],[data-ckopen]');if(!t)return;const d=t.dataset;
+ if(d.ckopen){ckOpen=d.ckopen;ckSub='detail';return go('ck')}
+ if(d.dkall){dkAll=!dkAll;return renderDunia()}
+ if(d.dkcek){dkSub='cek';renderDunia();return window.scrollTo(0,0)}
+ if(d.dkback){dkSub='main';renderDunia();return window.scrollTo(0,0)}
+ if(d.dksave){const s=$('#dkc_'+d.dksave),v=s.value==='__x'?($('#dkc_'+d.dksave+'2').value||'').trim():s.value;if(!v)return toast('Pilih negaranya dulu');
+  if(await dkSaveNeg(d.dksave,v)){await ckLoad();renderDunia();toast('Negara disimpan: '+v)}return}
+ if(d.dkacc){const mem=negMem();const P=ckRows.filter(r=>r.status!=='Batal'&&!r.negara).map(r=>({r,g:negGuess(r,mem)})).filter(x=>x.g.nm);let n=0;
+  for(const x of P){if(!await dkSaveNeg(x.r.id,x.g.nm))break;n++}
+  await ckLoad();renderDunia();if(n)toast(n+' negara disimpan');return}}
+$('#v-dunia').addEventListener('click',dkClick);
+$('#v-dunia').addEventListener('change',e=>{const s=e.target;if(s.tagName==='SELECT'&&/^dkc_/.test(s.id)){const x=$('#'+s.id+'2');x.hidden=s.value!=='__x';if(!x.hidden)x.focus()}});
+/* form Cetak: kolom negara */
+let ckNegT=false;
+function ckNegSet(nm){const s=$('#ck_neg');if(!s)return;if(nm&&![...s.options].some(o=>o.value===nm))s.add(new Option(nm,nm),s.options[s.options.length-1]);s.value=nm||''}
+function ckNegAuto(){
+ if(ckNegT)return;const h=$('#ck_negh'),g=negGuess({lembaga:($('#ck_lem')||{}).value,wa:($('#ck_wa')||{}).value,id:ckEditId});
+ ckNegSet(g.nm);const x=$('#ck_neg2');if(x)x.hidden=true;if(h)h.textContent=g.nm?'Tebakan dari '+g.src+'. Ubah kalau kurang tepat.':'Belum bisa ditebak, pilih negaranya.'}
+function ckNegVal(){const s=$('#ck_neg');if(!s)return'';return s.value==='__x'?(($('#ck_neg2')||{}).value||'').trim():s.value}
 /* ===== Buku Keuangan Farroya: saldo per dompet, dua usaha, penarikan, pengeluaran lain ===== */
 const DOMPET=['QRIS GoPay','BRI Ika','BRI Ahmad','Tunai'],USAHA={design:'Farroya Design',cetak:'Farroya Cetak',umum:'Umum'},tj2d=t=>{const i=TUJUAN.indexOf(t);return i>=0?DOMPET[i]:''};
 let bkRows=[],bkErr='',bkLoaded=false,bkMon='',bkOpen='dom',bkFlt='semua';
@@ -1599,7 +1782,7 @@ function expRekap(){saveFile('farroya-rekap-'+per.toLowerCase()+'-'+day(0)+'.csv
 const SB_URL='https://xbnpvtwvmnkhiymolorv.supabase.co',SB_KEY='sb_publishable_Ben-KEjcyCQJYT2Jmi4ngg_Ne6mwMIA';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 async function loadOrders(){const[x,y]=await Promise.all([fetchAll('orders'),fetchAll('payments')]);const a={error:x.error,data:x.rows},b={error:y.error,data:y.rows};if(a.error){toast('Gagal memuat data');return false}orders=(a.data||[]).map(o=>({...o,status:normSt(o.status),tipe:o.tipe||'Reguler'}));allPays=b.error?[]:(b.data||[]);return true}
-async function refresh(){if(!authed)return;await loadOrders();if(view==='home')renderHome();else if(view==='pes')renderPes();else if(view==='list')renderList();else if(view==='recap')renderRecap();else if(view==='deadline')renderDeadline();else if(view==='cust')renderCust();else if(view==='rkd')renderRkd();else if(view==='tgh')renderTgh();else if(view==='ktg')renderKtg();navBadge()}
+async function refresh(){if(!authed)return;await loadOrders();if(view==='home')renderHome();else if(view==='pes')renderPes();else if(view==='dunia')renderDunia();else if(view==='list')renderList();else if(view==='recap')renderRecap();else if(view==='deadline')renderDeadline();else if(view==='cust')renderCust();else if(view==='rkd')renderRkd();else if(view==='tgh')renderTgh();else if(view==='ktg')renderKtg();navBadge()}
 async function enter(s){userEmail=s.user.email||'';authed=true;await Promise.all([loadOrders(),loadCatalog(),loadCfg(),loadFl(),ckLoad(),bkLoad()]);go('home');{const h=decodeURIComponent(location.hash.slice(1));if(h&&orders.some(o=>o.id===h))openForm(h)}}
 async function doLogin(){
  if(!sb)return;
