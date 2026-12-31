@@ -585,7 +585,9 @@ html:root[data-pal="8"]{color-scheme:dark;--bg:#080B1C;--card:#1A2147;--ink:#EAF
       <div class="fld"><label for="f_logo">Nama logo atau proyek</label><input id="f_logo" autocomplete="off" placeholder="Nama yang akan dibuatkan logonya"></div>
       <div class="row2"><div class="fld"><label for="f_tulisan_arab">Tulisan Arab</label><input id="f_tulisan_arab" dir="rtl" lang="ar" autocomplete="off"></div>
       <div class="fld"><label for="f_tulisan_latin">Tulisan Latin</label><input id="f_tulisan_latin" autocomplete="off"></div></div>
-      <div class="fld"><label for="f_wa">Nomor WhatsApp (wajib)</label><input id="f_wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"><div class="mute" id="waHint" hidden style="margin-top:4px"></div></div>
+      <div class="fld"><label for="f_wa">Kontak pemesan (nomor atau username WA, minimal satu wajib)</label><div class="seg2" style="margin:6px 0"><button type="button" data-ct="no" data-for="f_wa">Nomor WA</button><button type="button" data-ct="un" data-for="f_wa">Username WA</button></div><input id="f_wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="off"><div class="mute" id="waHint" hidden style="margin-top:4px"></div></div>
+      <div class="fld"><label for="f_negara">Negara pemesan</label><select id="f_negara"></select><input id="f_negara2" placeholder="Tulis nama negara" hidden style="margin-top:6px" autocomplete="off"><div class="mute" id="f_negh" style="margin-top:4px"></div></div>
+      <div class="fld"><label for="f_kc">Kontak cadangan (opsional)</label><input id="f_kc" placeholder="Email, Instagram, atau Telegram" autocomplete="off"><div class="mute" id="kcLink" hidden style="margin-top:4px"></div></div>
     </div>
     <div class="fs">
       <h3 class="sec">Pesanan dan pembayaran</h3>
@@ -631,7 +633,7 @@ html:root[data-pal="8"]{color-scheme:dark;--bg:#080B1C;--card:#1A2147;--ink:#EAF
       <div class="row2"><div class="fld"><label for="f_admin">Admin</label><input id="f_admin" list="admins" autocomplete="off"><datalist id="admins"><option value="Fauziah"></datalist></div>
       <div class="fld"><label for="f_id">ID pesanan</label><input id="f_id" readonly></div></div>
     </details>
-    <div class="fact"><button class="btn ghost" id="bInv">Invoice</button><a class="btn ghost" id="bWa" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" id="bDel">Hapus</button></div>
+    <div class="fact"><button class="btn ghost" id="bInv">Invoice</button><a class="btn ghost" id="bWa" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" id="bCopyUn" type="button" data-copyun="" hidden>Salin username</button><button class="btn ghost" id="bDel">Hapus</button></div>
     <button class="btn ghost" id="bArs" type="button" hidden style="margin:-6px 0 14px"></button>
     <div class="fbar"><p class="err" id="err" role="alert"></p><div class="row2"><button class="btn ghost" data-cancel="1">Batal</button><button class="btn" id="bSave">Simpan pesanan</button></div></div>
   </section>
@@ -822,7 +824,8 @@ async function ntAsk(){if(!('Notification' in window)){toast('Browser belum mend
 function ntCheck(){if(!('Notification' in window)||Notification.permission!=='granted')return;const L=orders.filter(isLate).length,T=orders.filter(isTodayT).length;if(!L&&!T)return;const k=day(0)+'|'+L+'|'+T;try{if(localStorage.getItem('farroya_nt')===k)return;localStorage.setItem('farroya_nt',k);new Notification('Farroya Admin',{body:(L?L+' pesanan terlambat. ':'')+(T?T+' deadline hari ini. ':'')+'Segera periksa tahap pengerjaan.'})}catch(e){}}
 function renderMore(){$('#v-more').innerHTML='<h1>Lainnya</h1><div class="mute">Menu tambahan</div><div class="mn" style="margin-top:14px">'+tiles()+'</div>'}
 let custKey='',custSort='baru',custQ='',custU='',ckFrom='more';
-const fmtWa=n=>{const d=String(n||'').replace(/\D/g,'');if(!d)return '';if(!d.startsWith('62')&&!d.startsWith('0')&&!/^8/.test(d))return '+'+d;if(d.startsWith('886'))return '+'+d;const l='0'+(d.startsWith('62')?d.slice(2):d);return l.replace(/^(\d{4})(\d{4})(\d+)$/,'$1-$2-$3')};
+const UNO={},isUn=w=>String(w||'').trim()[0]==='@',kcMail=k=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(k||'').trim());
+const fmtWa=n=>{{const s=String(n||'').trim();if(s[0]==='@')return UNO[s.toLowerCase()]||s}const d=String(n||'').replace(/\D/g,'');if(!d)return '';if(!d.startsWith('62')&&!d.startsWith('0')&&!/^8/.test(d))return '+'+d;if(d.startsWith('886'))return '+'+d;const l='0'+(d.startsWith('62')?d.slice(2):d);return l.replace(/^(\d{4})(\d{4})(\d+)$/,'$1-$2-$3')};
 const tglId=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
 function custGroups(){
  const m={},none=[];
@@ -855,17 +858,17 @@ function renderCustCk(){
   const os=[...c.os].sort((a,b)=>String(b.tgl_masuk||'').localeCompare(String(a.tgl_masuk||''))||b.id-a.id),ds=orders.filter(o=>waN(o.wa)===c.k).sort((a,b)=>String(b.masuk||'').localeCompare(String(a.masuk||''))||b.id.localeCompare(a.id));
   el.innerHTML=`<button class="btn ghost" data-cub="1" type="button">‹ Kembali</button><h1 style="margin-top:10px">${esc(fmtWa(c.k))}</h1><div class="mute">Farroya Cetak · ${c.n} pesanan${c.n>=2?' · Langganan':''}</div>
   <div class="cuh"><div><small>Total harga</small><b>${rp(c.v)}</b></div><div><small>Uang masuk</small><b>${rp(c.in)}</b></div><div><small>Sisa tagihan</small><b class="${c.sisa>0?'late':''}">${rp(c.sisa)}</b></div></div>
-  <a class="btn" style="margin:10px 0 4px;display:block;text-align:center" href="https://wa.me/${c.k}" target="_blank" rel="noopener">Chat WhatsApp</a>
+  ${cuTools(c)}
   <h2>Semua pesanan cetak</h2>${os.map(x=>`<button class="card" data-ckopen="${x.id}"><div class="r"><b>${esc(x.lembaga)}</b><span class="mute">${fd(x.tgl_masuk)}</span></div><div class="mute">${esc(x.produk)} ×${x.jumlah}${x.vendor?' · '+esc(x.vendor):''}</div><div class="r"><span class="mute">${esc(x.status)} · ${ckCode(x.id)}</span><b>${x.status==='Batal'?'Batal':rp(x.harga_jual)}</b></div></button>`).join('')}
   ${ds.length?`<h2>Pesanan Design</h2>${ds.map(o=>`<button class="card" data-edit="${esc(o.id)}"><div class="r"><b>${esc(o.logo||o.nama)}</b><span class="mute">${tglId(o.masuk)}</span></div><div class="mute">${esc(o.jenis)}, ${esc(o.paket)}</div><div class="r"><span class="mute">${esc(o.status)} · ${esc(o.id)}</span><b>${o.status==='Batal'?'Batal':rp(o.harga)}</b></div></button>`).join('')}`:''}`;
   return}
  const t=custQ.trim().toLowerCase(),td=t.replace(/\D/g,'');
- let L=r.filter(c=>!t||c.os.some(x=>(x.lembaga||'').toLowerCase().includes(t)||(x.produk||'').toLowerCase().includes(t))||(td&&(c.k.includes(td)||c.k.includes('62'+td.replace(/^0/,'')))));
+ let L=r.filter(c=>!t||c.os.some(x=>(x.lembaga||'').toLowerCase().includes(t)||(x.produk||'').toLowerCase().includes(t))||(td&&(c.k.includes(td)||c.k.includes('62'+td.replace(/^0/,''))))||(t.length>=2&&c.k[0]==='@'&&c.k.includes(t.replace(/^@/,''))));
  L.sort(custSort==='total'?(a,b)=>b.v-a.v:(a,b)=>String(b.last).localeCompare(String(a.last)));
  const names=c=>[...new Set(c.os.map(x=>x.lembaga).filter(Boolean))].slice(0,3).join(', ')+(c.os.length>3?' …':'');
  const sw=(k,ic,l)=>`<button class="cs${custSort===k?' on':''}" data-cs="${k}" type="button" aria-label="${l}" title="${l}">${ic}<span>${l}</span></button>`;
  el.innerHTML=bk+`<h1 style="margin-top:12px">Pelanggan Cetak</h1><div class="mute">${r.length} pelanggan, dikenali dari nomor WhatsApp.</div>
- <div class="csr"><input id="custQ" type="search" placeholder="Cari nomor, lembaga, atau produk" value="${esc(custQ)}"><div class="csw">${sw('baru','🕒','Terbaru')}${sw('total','💰','Belanja')}</div></div>
+ <div class="csr"><input id="custQ" type="search" placeholder="Cari nomor, username, lembaga, atau produk" value="${esc(custQ)}"><div class="csw">${sw('baru','🕒','Terbaru')}${sw('total','💰','Belanja')}</div></div>
  <div style="margin-top:12px">${L.map(c=>`<button class="card" data-cu="${c.k}"><div class="r"><b>${esc(fmtWa(c.k))}</b><span class="mute">${c.n} pesanan${c.n>=2?' ★':''}</span></div><div class="r"><span class="mute cun">${esc(names(c))}</span><b>${rp(c.v)}</b></div></button>`).join('')||'<p class="mute empty">Tidak ada pelanggan yang cocok.</p>'}</div>`;
  const qi=$('#custQ');if(qi)qi.oninput=()=>{custQ=qi.value;const pos=qi.selectionStart;renderCust();const n=$('#custQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
 }
@@ -885,16 +888,16 @@ function renderCust(){
   const os=[...c.os].sort((a,b)=>String(b.masuk||'').localeCompare(String(a.masuk||''))||b.id.localeCompare(a.id));
   el.innerHTML=`<button class="btn ghost" data-cub="1" type="button">‹ Kembali</button><h1 style="margin-top:10px">${esc(fmtWa(c.k))}</h1><div class="mute">${c.n} pesanan${c.n>=2?' · Langganan':''}</div>
   <div class="cuh"><div><small>Total harga</small><b>${rp(c.v)}</b></div><div><small>Uang masuk</small><b>${rp(c.in)}</b></div><div><small>Sisa tagihan</small><b class="${c.sisa>0?'late':''}">${rp(c.sisa)}</b></div></div>
-  <a class="btn" style="margin:10px 0 4px;display:block;text-align:center" href="https://wa.me/${c.k}" target="_blank" rel="noopener">Chat WhatsApp</a>
+  ${cuTools(c)}
   <h2>Semua logo yang dipesan</h2>${os.map(o=>`<button class="card" data-edit="${esc(o.id)}"><div class="r"><b>${esc(o.logo||o.nama)}</b><span class="mute">${tglId(o.masuk)}</span></div><div class="mute">${esc(o.jenis)}, ${esc(o.paket)}</div><div class="bd"><span class="b s${SCI[o.status]??0}">${esc(o.status)}</span><span class="b p${BAYAR.indexOf(o.bayar)}">${esc(o.bayar)}</span></div><div class="r"><span class="mute">${esc(o.id)}</span><b>${o.status==='Batal'?'Batal':rp(o.harga)}</b></div></button>`).join('')}${ckBox(c.k)}`;
   return}
  const t=custQ.trim().toLowerCase(),td=t.replace(/\D/g,'');
- let L=r.filter(c=>!t||c.os.some(o=>(o.logo||'').toLowerCase().includes(t)||(o.nama||'').toLowerCase().includes(t))||(td&&(c.k.includes(td)||c.k.includes('62'+td.replace(/^0/,'')))));
+ let L=r.filter(c=>!t||c.os.some(o=>(o.logo||'').toLowerCase().includes(t)||(o.nama||'').toLowerCase().includes(t))||(td&&(c.k.includes(td)||c.k.includes('62'+td.replace(/^0/,''))))||(t.length>=2&&c.k[0]==='@'&&c.k.includes(t.replace(/^@/,''))));
  L.sort(custSort==='total'?(a,b)=>b.v-a.v:(a,b)=>String(b.last).localeCompare(String(a.last)));
  const names=c=>[...new Set(c.os.map(o=>o.logo||o.nama).filter(Boolean))].slice(0,3).join(', ')+(c.os.length>3?' …':'');
  const sw=(k,ic,l)=>`<button class="cs${custSort===k?' on':''}" data-cs="${k}" type="button" aria-label="${l}" title="${l}">${ic}<span>${l}</span></button>`;
  el.innerHTML=cuBack('Pelanggan')+`<h1 style="margin-top:12px">Pelanggan Design</h1><div class="mute">${r.length} pelanggan, dikenali dari nomor WhatsApp.</div>
- <div class="csr"><input id="custQ" type="search" placeholder="Cari nomor atau nama logo" value="${esc(custQ)}"><div class="csw">${sw('baru','🕒','Terbaru')}${sw('total','💰','Belanja')}</div></div>
+ <div class="csr"><input id="custQ" type="search" placeholder="Cari nomor, username, atau nama logo" value="${esc(custQ)}"><div class="csw">${sw('baru','🕒','Terbaru')}${sw('total','💰','Belanja')}</div></div>
  ${none.length?`<button class="nowa" data-nowa="1" type="button">⚠ ${none.length} pesanan belum ada nomor WA · lihat ›</button>`:''}
  <div style="margin-top:12px">${L.map(c=>`<button class="card" data-cu="${c.k}"><div class="r"><b>${esc(fmtWa(c.k))}</b><span class="mute">${c.n} pesanan${c.n>=2?' ★':''}</span></div><div class="r"><span class="mute cun">${esc(names(c))}</span><b>${rp(c.v)}</b></div></button>`).join('')||'<p class="mute empty">Tidak ada pelanggan yang cocok.</p>'}</div>`;
  const qi=$('#custQ');if(qi)qi.oninput=()=>{custQ=qi.value;const pos=qi.selectionStart;renderCust();const n=$('#custQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
@@ -969,7 +972,7 @@ function openForm(id){
  $('#fTitle').textContent=id?'Edit pesanan '+id:'Tambah pesanan';$('#modeSw').hidden=!!id;$('#wa_text').value='';$('#waRes').innerHTML='';setMode('manual');$('#bSave').textContent=id?'Simpan perubahan':'Simpan pesanan';
  $('#err').textContent='';$('#moreBox').open=!!(o.catatan||o.link);bayarTog();kilatTog();dlTouched=false;autoDeadline(true);dlHint();waHint();tujOpts($('#f_tujuan'),'');renderTunda(id?o:null);renderWaBox(id?o:null);
  const w=String(o.wa||'').replace(/\D/g,'').replace(/^0/,'62');
- $('#bWa').hidden=!id||!w;$('#bWa').href='https://wa.me/'+w;$('#bDel').hidden=!id;{const ob=id&&orders.find(x=>x.id===id),b=$('#bArs');b.hidden=!(ob&&(ob.status==='Selesai'||ob.status==='Batal'))||!!(ob&&isArs(ob)&&!ob.arsip);b.textContent=ob&&ob.arsip?'Keluarkan dari arsip':'Arsipkan pesanan (sembunyikan dari daftar)'}$('#bInv').hidden=!id;
+ {const un=isUn(o.wa);$('#bWa').hidden=!id||!w||un;$('#bWa').href='https://wa.me/'+w;const cb=$('#bCopyUn');cb.hidden=!(id&&un);cb.dataset.copyun=String(o.wa||'')}dgInit(o);$('#bDel').hidden=!id;{const ob=id&&orders.find(x=>x.id===id),b=$('#bArs');b.hidden=!(ob&&(ob.status==='Selesai'||ob.status==='Batal'))||!!(ob&&isArs(ob)&&!ob.arsip);b.textContent=ob&&ob.arsip?'Keluarkan dari arsip':'Arsipkan pesanan (sembunyikan dari daftar)'}$('#bInv').hidden=!id;
  go('form');
 }
 const tujOpts=(sel,cur)=>{if(!sel)return;sel.innerHTML='<option value="">Pilih tujuan...</option>'+TUJUAN.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('')};
@@ -1015,8 +1018,9 @@ async function saveForm(){
  const o={};F.forEach(k=>o[k]=$('#f_'+k).value.trim());
  o.harga=+o.harga||0;o.dp=+o.dp||0;const tj0=$('#f_tujuan')?$('#f_tujuan').value:'';
  if(!o.nama){$('#err').textContent='Nama pemesan wajib diisi.';$('#f_nama').focus();return}
- if(!edit&&!o.wa){$('#err').textContent='Nomor WhatsApp wajib diisi. Contoh: 081234567890.';$('#f_wa').focus();return}
- if(o.wa&&waN(o.wa).length<10){$('#err').textContent='Nomor WhatsApp tidak valid. Contoh: 081234567890.';$('#f_wa').focus();return}
+ if(isUn(o.wa)){o.wa=o.wa.replace(/\s+/g,'');if(!/^@[A-Za-z0-9._]{3,35}$/.test(o.wa)){$('#err').textContent='Username WA tidak valid. Contoh: @nama_user (3 sampai 35 huruf, angka, titik atau garis bawah).';$('#f_wa').focus();return}if(!dgNeg()){$('#err').textContent='Pilih negara pemesan untuk username WA.';$('#f_negara').focus();return}}
+ else{if(!edit&&!o.wa){$('#err').textContent='Isi nomor WhatsApp atau username WA pemesan (minimal satu kontak wajib).';$('#f_wa').focus();return}
+ if(o.wa&&waN(o.wa).length<10){$('#err').textContent='Nomor WhatsApp tidak valid. Contoh: 081234567890.';$('#f_wa').focus();return}}
  if(o.deadline&&o.masuk&&o.deadline<o.masuk){$('#err').textContent='Deadline tidak boleh sebelum tanggal masuk.';$('#f_deadline').focus();return}
  if(o.harga<=0){$('#err').textContent='Total harga harus lebih dari 0.';$('#f_harga').focus();return}
  if(o.dp>o.harga){$('#err').textContent='Jumlah pembayaran tidak boleh lebih besar dari harga.';$('#f_dp').focus();return}
@@ -1024,12 +1028,14 @@ async function saveForm(){
  if(!edit&&o.dp>0&&hasTj()&&!tj0){$('#err').textContent='Pilih DP atau pembayaran masuk ke mana.';$('#f_tujuan').focus();return}
  const b=$('#bSave');b.disabled=true;
  try{
-  let r;
+  let r,xw='';
   if(edit){const pv=orders.find(x=>x.id===edit);if(pv&&pv.status!==o.status){const pq=statusPatch(pv,o.status);delete pq.status;Object.assign(o,pq)}r=await sb.from('orders').update(o).eq('id',edit);}
   else for(let i=0;i<3;i++){await loadOrders();o.id=nextId();r=await sb.from('orders').insert(o);if(!r.error||r.error.code!=='23505')break}
   if(r.error)throw r.error;
+  {const pv0=(edit&&orders.find(x=>x.id===edit))||{},nv={negara:dgNeg()||null,kontak_cadangan:($('#f_kc').value||'').trim()||null};
+   if((nv.negara||'')!==(pv0.negara||'')||(nv.kontak_cadangan||'')!==(pv0.kontak_cadangan||'')){const x=await sb.from('orders').update(nv).eq('id',o.id);if(x.error)xw=' (Negara dan kontak cadangan belum tersimpan: jalankan SQL Paket 5 dulu)'}}
   if(!edit&&o.dp>0){const pr=await sb.from('payments').insert({order_id:o.id,tanggal:o.masuk||day(0),jumlah:o.dp,catatan:o.bayar==='Lunas'?'Pelunasan':'DP awal',...(hasTj()?{tujuan:tj0}:{})});if(pr.error)throw new Error('Pesanan tersimpan, tetapi pembayaran gagal dicatat: '+pr.error.message)}
-  await loadOrders();const was=edit;toast(was?'Perubahan disimpan':'Pesanan disimpan');q='';flt='Semua';if(was)showInv(was);else go('list');
+  await loadOrders();const was=edit;toast((was?'Perubahan disimpan':'Pesanan disimpan')+xw);q='';flt='Semua';if(was)showInv(was);else go('list');
   calSync(o.id,true).then(async ok=>{if(calUrl){await loadOrders();toast(ok?'Tersinkron ke Google Calendar':'Sinkron kalender gagal, coba dari detail pesanan');if(view==='list')renderList()}});
  }catch(x){$('#err').textContent='Gagal menyimpan: '+((x&&x.message)||'coba lagi')}
  b.disabled=false;
@@ -1060,7 +1066,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.new)return openForm();
  if(t.dataset.pal){setPal(t.dataset.pal,1);return renderSet()}
  if(t.dataset.st)return quickSt(t.dataset.id,t.dataset.st);
- if(t.id==='bWaSend'){const o=orders.find(x=>x.id===edit),n=waN($('#f_wa').value||(o&&o.wa));if(!o)return;if(!n||n.length<10){$('#waMsg').textContent='Isi nomor WhatsApp dulu lalu simpan pesanan.';return}$('#waMsg').textContent='';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(waTpl(o,$('#f_watpl').value)),'_blank','noopener');return}
+ if(t.id==='bWaSend'){const o=orders.find(x=>x.id===edit),n=waN($('#f_wa').value||(o&&o.wa));if(!o)return;if(isUn(n)){copyTxt(waTpl(o,$('#f_watpl').value));$('#waMsg').textContent='Pesan disalin. Buka WhatsApp, cari '+fmtWa(n)+', lalu tempel pesannya.';return}if(!n||n.length<10){$('#waMsg').textContent='Isi nomor WhatsApp dulu lalu simpan pesanan.';return}$('#waMsg').textContent='';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(waTpl(o,$('#f_watpl').value)),'_blank','noopener');return}
  if(t.dataset.pesu){q='';flt='Semua';if(t.dataset.pesu==='cetak'){ckSub='list';ckOpen=null;return go('ck')}return go('list')}
  if('cuu' in t.dataset){custU=t.dataset.cuu;custKey='';custQ='';renderCust();return window.scrollTo(0,0)}
  if(t.dataset.cu){custKey=t.dataset.cu;renderCust();return window.scrollTo(0,0)}
@@ -1131,14 +1137,14 @@ function renderTgh(){
 const PERL={Harian:['hari ini','hari','Per hari'],Mingguan:['minggu ini','minggu','Per minggu'],Bulanan:['bulan ini','bulan','Per bulan'],Tahunan:['tahun ini','tahun','Per tahun']};
 const CC={'1':['US','Amerika/Kanada'],'7':['RU','Rusia/Kazakhstan'],'20':['EG','Mesir'],'27':['ZA','Afrika Selatan'],'31':['NL','Belanda'],'33':['FR','Prancis'],'34':['ES','Spanyol'],'39':['IT','Italia'],'44':['GB','Inggris'],'49':['DE','Jerman'],'52':['MX','Meksiko'],'55':['BR','Brasil'],'60':['MY','Malaysia'],'61':['AU','Australia'],'62':['ID','Indonesia'],'63':['PH','Filipina'],'64':['NZ','Selandia Baru'],'65':['SG','Singapura'],'66':['TH','Thailand'],'81':['JP','Jepang'],'82':['KR','Korea Selatan'],'84':['VN','Vietnam'],'86':['CN','China'],'90':['TR','Turki'],'91':['IN','India'],'92':['PK','Pakistan'],'93':['AF','Afghanistan'],'94':['LK','Sri Lanka'],'95':['MM','Myanmar'],'98':['IR','Iran'],'212':['MA','Maroko'],'213':['DZ','Aljazair'],'216':['TN','Tunisia'],'218':['LY','Libya'],'249':['SD','Sudan'],'251':['ET','Ethiopia'],'254':['KE','Kenya'],'255':['TZ','Tanzania'],'673':['BN','Brunei'],'852':['HK','Hong Kong'],'853':['MO','Makau'],'855':['KH','Kamboja'],'880':['BD','Bangladesh'],'886':['TW','Taiwan'],'960':['MV','Maladewa'],'961':['LB','Lebanon'],'962':['JO','Yordania'],'963':['SY','Suriah'],'964':['IQ','Irak'],'965':['KW','Kuwait'],'966':['SA','Arab Saudi'],'967':['YE','Yaman'],'968':['OM','Oman'],'970':['PS','Palestina'],'971':['AE','Uni Emirat Arab'],'972':['IL','Israel'],'973':['BH','Bahrain'],'974':['QA','Qatar'],'975':['BT','Bhutan'],'976':['MN','Mongolia'],'977':['NP','Nepal'],'992':['TJ','Tajikistan'],'993':['TM','Turkmenistan'],'994':['AZ','Azerbaijan'],'998':['UZ','Uzbekistan']};
 const flagE=iso=>iso.replace(/./g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
-function waCountry(w){const n=waN(w);if(!n||n.length<8)return{k:'?',nm:'Belum diketahui',f:'❔'};for(const L of [1,2,3]){const e=CC[n.slice(0,L)];if(e)return{k:e[0],nm:e[1],f:flagE(e[0])}}return{k:'+'+n.slice(0,3),nm:'Negara lain (+'+n.slice(0,3)+')',f:'🌐'}}
+function waCountry(w){if(isUn(w))return{k:'?',nm:'Belum diketahui',f:'❔'};const n=waN(w);if(!n||n.length<8)return{k:'?',nm:'Belum diketahui',f:'❔'};for(const L of [1,2,3]){const e=CC[n.slice(0,L)];if(e)return{k:e[0],nm:e[1],f:flagE(e[0])}}return{k:'+'+n.slice(0,3),nm:'Negara lain (+'+n.slice(0,3)+')',f:'🌐'}}
 function negaraBox(ck,L){
  const os=orders.filter(o=>o.status!=='Batal'&&pkey(o.masuk||day(0))[0]===ck);
  if(!os.length)return `<h2>Negara pemesan ${L[0]}</h2><p class="mute">Belum ada pesanan pada periode ini.</p>`;
- const g={};os.forEach(o=>{const c=waCountry(o.wa),x=g[c.k]||(g[c.k]={...c,n:0,v:0,cu:new Map()});x.n++;x.v+=+o.harga||0;const key=waN(o.wa)||o.id;(x.cu.get(key)||x.cu.set(key,[]).get(key)).push(o)});
+ const g={};os.forEach(o=>{const c=ordCountry(o),x=g[c.k]||(g[c.k]={...c,n:0,v:0,cu:new Map()});x.n++;x.v+=+o.harga||0;const key=waN(o.wa)||o.id;(x.cu.get(key)||x.cu.set(key,[]).get(key)).push(o)});
  const rows=Object.values(g).sort((a,b)=>(a.k==='?')-(b.k==='?')||b.n-a.n||b.v-a.v),tn=os.length,tv=os.reduce((t,o)=>t+(+o.harga||0),0);
  const known=rows.filter(r=>r.k!=='?').length;
- return `<h2>Negara pemesan ${L[0]}</h2><div class="mute">Dikenali dari kode nomor WA (asal nomor, bukan lokasi pasti). ${known} negara.</div>
+ return `<h2>Negara pemesan ${L[0]}</h2><div class="mute">Dikenali dari kode nomor WA atau negara yang dipilih (asal nomor, bukan lokasi pasti). ${known} negara.</div>
  <div class="ngl">${rows.map(r=>{const pc=Math.round(r.n/tn*100);return `<details class="ng"><summary><span class="ngf">${r.f}</span><span class="ngn"><b>${esc(r.nm)}</b><small>${r.n} pesanan · ${r.cu.size} pelanggan · ${rp(r.v)}</small><i class="ngb"><u style="width:${Math.max(pc,3)}%"></u></i></span><span class="ngp">${pc}%</span></summary><div class="ngd">${[...r.cu.entries()].map(([k,l])=>`<button class="tr2" ${l[0].wa&&waN(l[0].wa)?`data-cu="${k}"`:`data-edit="${esc(l[0].id)}"`}><span><b>${esc(l[0].wa&&waN(l[0].wa)?fmtWa(k):(l[0].logo||l[0].nama))}</b><br><span class="mute">${esc(l[0].wa&&waN(l[0].wa)?l.map(o=>o.logo||o.nama).slice(0,3).join(', '):l[0].id+' · isi nomor WA')}</span></span><b>${l.length}x</b></button>`).join('')}</div></details>`}).join('')}</div>
  <div class="mute" style="margin:6px 0 12px">Total ${tn} pesanan, ${rp(tv)}.${g['?']?' Isi nomor WA yang kosong supaya laporan lebih akurat.':''}</div>`}
 function renderRecap(){
@@ -1191,7 +1197,68 @@ async function pdf(){
  }catch(x){if(!x||x.code!=='declined')e.textContent='Gagal membuat PDF. Coba lagi, atau gunakan screenshot invoice.'}
 }
 $('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
-const waN=w=>{const d=String(w||'').replace(/\D/g,'');if(d&&!d.startsWith('62')&&/^[\s\u200e\u200f\u202a-\u202e\u00a0]*\+/.test(String(w)))return d;return !d?'':d.startsWith('62')?d:d.startsWith('0')?'62'+d.slice(1):d.startsWith('8')?'62'+d:d};
+const waN=w=>{{const s=String(w||'').trim();if(s[0]==='@'){const u=s.replace(/^@+/,'').replace(/\s+/g,'');if(!u)return '';UNO['@'+u.toLowerCase()]='@'+u;return '@'+u.toLowerCase()}}const d=String(w||'').replace(/\D/g,'');if(d&&!d.startsWith('62')&&/^[\s\u200e\u200f\u202a-\u202e\u00a0]*\+/.test(String(w)))return d;return !d?'':d.startsWith('62')?d:d.startsWith('0')?'62'+d.slice(1):d.startsWith('8')?'62'+d:d};
+
+/* ===== Paket 5: kontak username, negara, kontak cadangan, ganti kontak ===== */
+const kcHtml=k=>kcMail(k)?`<a href="mailto:${esc(String(k).trim())}">${esc(String(k).trim())}</a> (kirim email)`:esc(k);
+function ordCountry(o){if(o.negara){const i=NEGI[o.negara];return{k:i||('n:'+o.negara),nm:o.negara,f:i?flagE(i):'🌐'}}return waCountry(o.wa)}
+function unMem(){const m={},add=(w,n)=>{if(!n)return;const k=waN(w);if(k&&k[0]==='@'&&!m[k])m[k]=n};[...orders].sort((a,b)=>String(b.masuk||'').localeCompare(String(a.masuk||''))).forEach(o=>add(o.wa,o.negara));(ckRows||[]).forEach(r=>add(r.wa,r.negara));return m}
+function copyTxt(t){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>toast('Disalin'),()=>cpOld(t))}catch(e){}cpOld(t)}
+function cpOld(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Disalin')}catch(e){toast('Tidak bisa menyalin otomatis')}a.remove()}
+function dgNeg(){const s=$('#f_negara');return !s?'':s.value==='__x'?(($('#f_negara2')||{}).value||'').trim():s.value}
+function dgNegSet(nm){const s=$('#f_negara');if(!s)return;if(nm&&![...s.options].some(o=>o.value===nm))s.add(new Option(nm,nm),s.options[s.options.length-1]);s.value=nm||''}
+function dgInit(o){
+ const i=$('#f_wa');i.dataset.ct=isUn(o.wa)?'un':'no';
+ const s=$('#f_negara');s.innerHTML=negOpts(o.negara||'');$('#f_negara2').hidden=true;$('#f_negara2').value='';
+ $('#f_kc').value=o.kontak_cadangan||'';ctSync('f_wa');kcSync()}
+function kcSync(){const k=($('#f_kc')||{}).value||'',h=$('#kcLink');if(!h)return;h.hidden=!kcMail(k);if(kcMail(k))h.innerHTML='<a href="mailto:'+esc(k.trim())+'">Kirim email ke '+esc(k.trim())+'</a>'}
+function ctSync(id){
+ const i=$('#'+id);if(!i)return;let m=i.dataset.ct||'no';const v=i.value.trim();
+ if(v[0]==='@')m='un';
+ i.dataset.ct=m;i.type=m==='un'?'text':(id==='f_wa'?'tel':'text');i.setAttribute('inputmode',m==='un'?'text':'tel');
+ i.placeholder=m==='un'?'@username (tanpa spasi)':(id==='f_wa'?'08xxxxxxxxxx':'08xx atau +62xx');
+ document.querySelectorAll('[data-ct][data-for="'+id+'"]').forEach(b=>b.classList.toggle('on',b.dataset.ct===m));
+ if(id==='f_wa'){const s=$('#f_negara'),h=$('#f_negh');if(s){s.options[0].textContent=m==='un'?'Pilih negara (wajib)':'Otomatis dari kode nomor';
+  if(m==='un'&&!s.value){const g=unMem()[waN(v)];if(g)dgNegSet(g)}
+  const wc=waCountry(v);h.textContent=m==='un'?'Username WA tidak menampilkan nomor, jadi negaranya dipilih sendiri dan diingat untuk username ini.':(v&&wc.k!=='?'?'Terdeteksi: '+wc.nm+'. Pilih negara lain di sini kalau pemesan tinggal di negara berbeda.':'')}}
+ if(id==='chgIn'){const s=$('#chgNeg');if(s){s.hidden=m!=='un';if(m!=='un')$('#chgNeg2').hidden=true}}
+}
+function cuTools(c){
+ const rows=[...orders.filter(o=>waN(o.wa)===c.k),...((ckLoaded&&!ckErr)?ckRows.filter(r=>waN(r.wa)===c.k):[])],kc=(rows.find(x=>x.kontak_cadangan)||{}).kontak_cadangan||'',wc=waCountry(c.k),ng=(rows.find(x=>x.negara)||{}).negara||(wc.k!=='?'?wc.nm:'');
+ return `${isUn(c.k)?`<button class="btn" style="margin:10px 0 4px" data-copyun="${esc(fmtWa(c.k))}" type="button">Salin username ${esc(fmtWa(c.k))}</button>`:`<a class="btn" style="margin:10px 0 4px;display:block;text-align:center" href="https://wa.me/${c.k}" target="_blank" rel="noopener">Chat WhatsApp</a>`}
+ ${ng?`<div class="mute">Negara: ${esc(ng)}</div>`:''}${kc?`<div class="mute">Kontak cadangan: ${kcHtml(kc)}</div>`:''}
+ <button class="btn ghost" style="margin:6px 0" data-chg="1" type="button">Ganti atau gabungkan kontak</button>
+ <div class="card" id="chgBox" style="cursor:default" hidden><div class="mute">Semua pesanan (Design dan Cetak) dari kontak ini dipindahkan ke kontak baru. Kalau kontak baru sudah punya pesanan, otomatis tergabung.</div>
+ <div class="seg2" style="margin:8px 0"><button type="button" data-ct="no" data-for="chgIn">Nomor WA</button><button type="button" data-ct="un" data-for="chgIn">Username WA</button></div>
+ <input id="chgIn" placeholder="08xx atau +62xx" autocomplete="off"><select id="chgNeg" hidden style="margin-top:6px">${negOpts('')}</select><input id="chgNeg2" placeholder="Tulis nama negara" hidden style="margin-top:6px" autocomplete="off">
+ <p class="err" id="chgErr" role="alert"></p><button class="btn" data-chgok="${esc(c.k)}" type="button" style="margin:0">Pindahkan semua pesanan</button></div>`}
+async function chgDo(oldK){
+ const e=$('#chgErr'),raw=($('#chgIn').value||'').trim();e.textContent='';let nw;
+ if(isUn(raw)){nw=raw.replace(/\s+/g,'');if(!/^@[A-Za-z0-9._]{3,35}$/.test(nw)){e.textContent='Username WA tidak valid. Contoh: @nama_user';return}}
+ else{const n=waN(raw);if(n.length<10){e.textContent='Nomor WA tidak valid. Contoh: 081234567890';return}nw='+'+n}
+ const nk=waN(nw);if(nk===oldK){e.textContent='Kontak baru sama dengan kontak lama.';return}
+ let ng='';if(nw[0]==='@'){const s=$('#chgNeg');ng=s.value==='__x'?(($('#chgNeg2')||{}).value||'').trim():s.value;if(!ng){e.textContent='Pilih negara untuk username WA.';return}}
+ const dI=orders.filter(o=>waN(o.wa)===oldK).map(o=>o.id),cI=(ckLoaded&&!ckErr)?ckRows.filter(r=>waN(r.wa)===oldK).map(r=>r.id):[];
+ if(!dI.length&&!cI.length){e.textContent='Tidak ada pesanan untuk dipindahkan.';return}
+ const gab=orders.some(o=>waN(o.wa)===nk)||(ckLoaded&&!ckErr&&ckRows.some(r=>waN(r.wa)===nk));
+ if(!confirm('Pindahkan '+dI.length+' pesanan Design dan '+cI.length+' pesanan Cetak dari '+fmtWa(oldK)+' ke '+fmtWa(nk)+'?'+(gab?' Kontak baru sudah punya pesanan, jadi akan digabung.':'')))return;
+ let x1,x2;
+ if(dI.length){x1=await sb.from('orders').update({wa:nw}).in('id',dI);if(x1.error){e.textContent='Gagal: '+x1.error.message;return}}
+ if(cI.length){x2=await sb.from('cetak_pesanan').update({wa:nw}).in('id',cI);if(x2.error){e.textContent='Pesanan Design sudah pindah, tetapi Cetak gagal: '+x2.error.message;return}}
+ let w='';
+ if(ng){if(dI.length){const u=await sb.from('orders').update({negara:ng}).in('id',dI);if(u.error)w=' (negara belum tersimpan: jalankan SQL Paket 5)'}if(cI.length){const u=await sb.from('cetak_pesanan').update({negara:ng}).in('id',cI);if(u.error)w=' (negara belum tersimpan: jalankan SQL Paket 5)'}}
+ await loadOrders();if(ckLoaded)await ckLoad();custKey=nk;renderCust();window.scrollTo(0,0);toast('Kontak dipindahkan'+w)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-ct],[data-copyun],[data-chg],[data-chgok]');if(!t)return;const d=t.dataset;
+ if(d.ct){const id=d.for,i=$('#'+id);if(!i)return;const v=i.value.trim();i.dataset.ct=d.ct;
+  if(d.ct==='un'){if(!v)i.value='@';else if(v[0]!=='@')i.value=/^[\d\s+()-]+$/.test(v)?'@':'@'+v}else if(v[0]==='@')i.value='';
+  ctSync(id);if(id==='f_wa')waHint();if(id==='ck_wa'&&typeof ckNegAuto==='function')ckNegAuto();i.focus();return}
+ if(d.copyun!==undefined){copyTxt(d.copyun);return}
+ if(d.chg){const b=$('#chgBox');if(b){b.hidden=!b.hidden;if(!b.hidden){ctSync('chgIn');$('#chgIn').focus()}}return}
+ if(d.chgok)return chgDo(d.chgok)});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='f_wa'||id==='ck_wa'||id==='chgIn')ctSync(id);if(id==='f_kc')kcSync()});
+document.addEventListener('change',e=>{const s=e.target;if(s.tagName==='SELECT'&&(s.id==='f_negara'||s.id==='chgNeg')){const x=$('#'+s.id+'2');x.hidden=s.value!=='__x';if(!x.hidden)x.focus()}});
+
 function waHint(){const h=$('#waHint'),n=waN($('#f_wa').value);if(!n){h.hidden=true;return}const m=orders.filter(o=>waN(o.wa)===n&&o.id!==edit);h.hidden=!m.length;if(m.length)h.innerHTML='<b>Pelanggan lama:</b> '+esc(m[0].nama)+', '+m.length+' pesanan sebelumnya ('+m.slice(0,3).map(o=>esc(o.logo||o.id)).join(', ')+')'}
 /* ===== Instant Input WhatsApp (hanya membaca teks, tidak menyimpan otomatis) ===== */
 const ARAB=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -1427,14 +1494,18 @@ async function ckRender(){
  if(ckSub==='detail')return ckDetail();
  if(ckSub==='rekap')return ckRekap();
  ckList()}
+let ckQ='';
 function ckList(){
  const act=r=>r.status!=='Selesai'&&r.status!=='Batal',F={Aktif:act,Desain:r=>r.status==='Desain',Produksi:r=>r.status==='Produksi vendor',Dikirim:r=>r.status==='Pengiriman',Batal:r=>r.status==='Batal'&&!ckIsArs(r),Arsip:ckIsArs,Semua:r=>!ckIsArs(r)},
  KP=[['Aktif','navy','Semua pesanan','yang masih berjalan','M4 7l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 17l8 4 8-4'],['Desain','blue','Proses design','sedang didesain','M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],['Produksi','gold','Kirim vendor','proses cetak','M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z'],['Dikirim','green','Sudah dikirim','ke pelanggan','M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-.01M17 19a1.8 1.8 0 1 0 0-.01']];
- const L=[...ckRows].sort((a,b)=>b.id-a.id).filter(F[ckFlt]||F.Aktif);
+ const qq=ckQ.trim().toLowerCase(),mt=r=>[r.lembaga,r.nama_file,r.nama_pemesan,r.produk,r.vendor,r.wa,r.kontak_cadangan].join(' ').toLowerCase().includes(qq);
+ const L=[...ckRows].sort((a,b)=>b.id-a.id).filter(qq?mt:(F[ckFlt]||F.Aktif));
  $('#v-ck').innerHTML=ckBack()+ckHead('list')+`<button class="btn" data-cknew="1" style="margin:12px 0 4px">+ Pesanan cetak baru</button>
+ <input id="ckQ" type="search" placeholder="Cari lembaga, nama file, atau pemesan" value="${esc(ckQ)}" style="margin:6px 0 8px">
  <div class="ckk">${KP.map(([k,c,t,sb,ic])=>`<button class="ckkc ${c}${ckFlt===k?' on':''}" data-ckflt="${k}" type="button"><span class="ckki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic}"/></svg></span><b class="ckkn">${ckRows.filter(F[k]).length}</b><span class="ckkt">${t}</span><small>${sb}</small></button>`).join('')}</div>
  <div class="chips ckx"><span class="mute">Lainnya</span>${['Batal','Arsip','Semua'].map(k=>`<button class="chip${ckFlt===k?' on':''}" data-ckflt="${k}">${k==='Semua'?'Semua + batal':k} ${ckRows.filter(F[k]).length}</button>`).join('')}</div>
- <div class="ckg">${(fnCk=>ckFlt==='Arsip'?grpBln(L,r=>r.tgl_masuk,fnCk,'h2'):L.map(fnCk).join(''))(r=>{const c=ckCalc(r);return `<button class="card ckc" data-ckopen="${r.id}"><div class="r"><b>${esc(r.lembaga)}</b>${ckBadge(c)}</div><div class="mute">${esc(r.produk)} ×${r.jumlah}${r.vendor?' · '+esc(r.vendor):''}</div><div class="mute">${esc(fmtWa(waN(r.wa))||'WA belum diisi')} · ${ckCode(r.id)}</div><div class="bd"><span class="ckst">${esc(r.status)}</span>${ckDue(r)}</div><div class="ck3"><div><small>Harga jual</small><b>${rp(c.jual)}</b></div><div><small>Dibayar</small><b>${rp(c.masuk)}</b></div><div><small>Laba</small><b class="${c.laba<0?'rd':''}">${ckRp(c.laba)}</b></div></div></button>`})||'<p class="mute empty">Belum ada pesanan cetak di daftar ini.</p>'}</div>`}
+ <div class="ckg">${(fnCk=>ckFlt==='Arsip'?grpBln(L,r=>r.tgl_masuk,fnCk,'h2'):L.map(fnCk).join(''))(r=>{const c=ckCalc(r);return `<button class="card ckc" data-ckopen="${r.id}"><div class="r"><b>${esc(r.lembaga)}</b>${ckBadge(c)}</div><div class="mute">${esc(r.produk)} ×${r.jumlah}${r.vendor?' · '+esc(r.vendor):''}</div>${r.nama_file||r.nama_pemesan?`<div class="mute">📄 ${esc(r.nama_file||'')}${r.nama_file&&r.nama_pemesan?' · ':''}${esc(r.nama_pemesan||'')}</div>`:''}<div class="mute">${esc(fmtWa(waN(r.wa))||'WA belum diisi')} · ${ckCode(r.id)}</div><div class="bd"><span class="ckst">${esc(r.status)}</span>${ckDue(r)}</div><div class="ck3"><div><small>Harga jual</small><b>${rp(c.jual)}</b></div><div><small>Dibayar</small><b>${rp(c.masuk)}</b></div><div><small>Laba</small><b class="${c.laba<0?'rd':''}">${ckRp(c.laba)}</b></div></div></button>`})||'<p class="mute empty">Belum ada pesanan cetak di daftar ini.</p>'}</div>`;
+ const qi=$('#ckQ');if(qi)qi.oninput=()=>{ckQ=qi.value;const p=qi.selectionStart;ckList();const n=$('#ckQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}
 function ckSel(id,jenis,val,man){
  const L=ckPil.filter(p=>p.jenis===jenis),known=L.some(p=>p.nama===val),x=val&&!known;
  return `<select id="${id}">${L.map(p=>`<option value="${esc(p.nama)}"${p.nama===val?' selected':''}>${esc(p.nama)}</option>`).join('')}<option value="__x"${x?' selected':''}>Lainnya (tulis sendiri)</option></select><input id="${id}2" placeholder="Tulis ${jenis==='produk'?'nama produk':'nama vendor'}" value="${x?esc(val):''}" ${x?'':'hidden'} style="margin-top:6px" autocomplete="off">`}
@@ -1442,9 +1513,12 @@ function ckForm(){
  const o=ckEditId?ckRows.find(r=>ckSame(r.id,ckEditId)):null,r=o||{tgl_masuk:day(0),jumlah:1,harga_jual:'',biaya_vendor:'',ongkir:0,nilai_desain:'',wa:'',lembaga:'',produk:(ckPil.find(p=>p.jenis==='produk')||{}).nama||'',vendor:(ckPil.find(p=>p.jenis==='vendor')||{}).nama||'',tgl_butuh:'',catatan:''};
  ckTouched=!!o;
  $('#v-ck').innerHTML=`<button class="btn ghost" data-ckcancel="1" style="margin-top:0">‹ Batal</button><h1 style="margin-top:12px">${o?'Ubah pesanan cetak':'Pesanan cetak baru'}</h1>
- <div class="fld"><label for="ck_wa">Nomor WhatsApp (wajib)</label><input id="ck_wa" inputmode="tel" value="${esc(r.wa)}" placeholder="08xx atau +62xx" autocomplete="off"></div>
+ <div class="fld"><label for="ck_wa">Kontak pemesan (nomor atau username WA, wajib)</label><div class="seg2" style="margin:6px 0"><button type="button" data-ct="no" data-for="ck_wa">Nomor WA</button><button type="button" data-ct="un" data-for="ck_wa">Username WA</button></div><input id="ck_wa" inputmode="tel" value="${esc(r.wa)}" placeholder="08xx atau +62xx" autocomplete="off"></div>
  <div class="fld"><label for="ck_lem">Nama lembaga (wajib)</label><input id="ck_lem" value="${esc(r.lembaga)}" autocomplete="off"></div>
+ <div class="fld"><label for="ck_file">Nama file${o?' (disarankan diisi)':' (wajib)'}</label><input id="ck_file" value="${esc(r.nama_file||'')}" placeholder="Contoh: selempang wisuda angkatan 5" autocomplete="off"></div>
+ <div class="fld"><label for="ck_pem">Nama pemesan (opsional)</label><input id="ck_pem" value="${esc(r.nama_pemesan||'')}" placeholder="Orang yang memesan dari lembaga ini" autocomplete="off"></div>
  <div class="fld"><label for="ck_neg">Negara lembaga</label><select id="ck_neg">${negOpts(o&&o.negara||'')}</select><input id="ck_neg2" placeholder="Tulis nama negara" hidden style="margin-top:6px" autocomplete="off"><div class="mute" id="ck_negh" style="margin-top:4px"></div></div>
+ <div class="fld"><label for="ck_kc">Kontak cadangan (opsional)</label><input id="ck_kc" value="${esc(r.kontak_cadangan||'')}" placeholder="Email, Instagram, atau Telegram" autocomplete="off"></div>
  <div class="fld"><label for="ck_prod">Produk</label>${ckSel('ck_prod','produk',r.produk)}</div>
  <div class="fld"><label for="ck_ven">Vendor</label>${ckSel('ck_ven','vendor',r.vendor)}</div>
  <div class="row2"><div class="fld"><label for="ck_jml">Jumlah (pcs)</label><input id="ck_jml" type="number" inputmode="numeric" min="1" value="${esc(r.jumlah)}"></div><div class="fld"><label for="ck_masuk">Tanggal masuk</label><input id="ck_masuk" type="date" value="${esc(r.tgl_masuk)}"></div></div>
@@ -1455,11 +1529,12 @@ function ckForm(){
  <div class="fld"><label for="ck_cat">Catatan (opsional)</label><input id="ck_cat" value="${esc(r.catatan||'')}" autocomplete="off"></div>
  <div id="ck_prev" class="card" style="cursor:default"></div><p class="err" id="ckErr" role="alert"></p>
  <button class="btn" data-cksave="1" style="margin:0">${o?'Simpan perubahan':'Simpan pesanan cetak'}</button>`;
- ckNegT=!!(o&&o.negara);if(!ckNegT)ckNegAuto();else{const h=$('#ck_negh');if(h)h.textContent='Sudah dikonfirmasi.'}
+ $('#ck_wa').dataset.ct=isUn(r.wa)?'un':'no';ctSync('ck_wa');ckNegT=!!(o&&o.negara);if(!ckNegT)ckNegAuto();else{const h=$('#ck_negh');if(h)h.textContent='Sudah dikonfirmasi.'}
  ckPrevUpd()}
 function ckRead(){
  const g=id=>($('#'+id)||{}).value||'',n=id=>Math.max(0,Math.round(+g(id)||0)),pv=(id)=>g(id)==='__x'?g(id+'2').trim():g(id);
  return{wa:g('ck_wa').trim(),lembaga:g('ck_lem').trim(),produk:pv('ck_prod'),vendor:pv('ck_ven'),jumlah:Math.max(1,n('ck_jml')),tgl_masuk:g('ck_masuk')||day(0),harga_jual:n('ck_jual'),biaya_vendor:n('ck_biaya'),ongkir:n('ck_ong'),nilai_desain:n('ck_nd'),tgl_butuh:g('ck_butuh')||null,catatan:g('ck_cat').trim()}}
+const ckExtra=()=>{const g=id=>(($('#'+id)||{}).value||'').trim();return{nama_file:g('ck_file'),nama_pemesan:g('ck_pem'),kontak_cadangan:g('ck_kc')}};
 function ckPrevUpd(){
  const b=$('#ck_prev');if(!b)return;const r=ckRead(),c=ckCalc(r,ckEditId?ckKas.filter(k=>ckSame(k.cetak_id,ckEditId)):[]);
  b.innerHTML=`<div class="r"><b>Laba sementara</b>${ckBadge(c)}</div><div class="ckbig ${c.laba<0?'rd':''}">${ckRp(c.laba)}${c.m!==null?` <small>(${c.m.toFixed(0)}%)</small>`:''}</div><div class="mute">Harga jual ${rp(c.jual)} − vendor ${rp(r.biaya_vendor)} − ongkir ${rp(r.ongkir)}</div>${c.nd>0&&c.mD!==null?`<div class="mute">Setelah nilai desain ${rp(c.nd)}: laba ${ckRp(c.labaD)} (${c.mD.toFixed(0)}%)</div>`:''}<div class="ckadv ${c.h}">${esc(ckSaran(c))}</div>`}
@@ -1468,15 +1543,21 @@ function ckAutoBiaya(){
  if(p&&+p.harga>0)$('#ck_biaya').value=(+p.harga)*Math.max(1,+$('#ck_jml').value||1)}
 async function ckSave(){
  const r=ckRead(),e=$('#ckErr');e.textContent='';
- if(waN(r.wa).length<10){e.textContent='Nomor WhatsApp wajib diisi dengan benar. Contoh: 081234567890.';return}
+ let xw='';const x=ckExtra();
+ if(isUn(r.wa)){r.wa=r.wa.replace(/\s+/g,'');if(!/^@[A-Za-z0-9._]{3,35}$/.test(r.wa)){e.textContent='Username WA tidak valid. Contoh: @nama_user (3 sampai 35 huruf, angka, titik atau garis bawah).';return}if(!ckNegVal()){e.textContent='Pilih negara untuk username WA.';return}}
+ else if(waN(r.wa).length<10){e.textContent='Isi nomor WhatsApp atau username WA dengan benar. Contoh: 081234567890 atau @nama_user.';return}
  if(!r.lembaga){e.textContent='Isi nama lembaga.';return}
+ if(!ckEditId&&!x.nama_file){e.textContent='Isi nama file. Ini membedakan pesanan dari lembaga yang sama.';return}
  if(!r.produk){e.textContent='Pilih atau tulis nama produk.';return}
+ if(x.nama_file){const d=ckRows.find(z=>!ckSame(z.id,ckEditId)&&z.status!=='Batal'&&normLem(z.lembaga)===normLem(r.lembaga)&&normLem(z.nama_file)===normLem(x.nama_file));if(d&&!confirm('Sudah ada pesanan dengan lembaga dan nama file yang sama ('+ckCode(d.id)+', masuk '+fd(d.tgl_masuk)+'). Tetap simpan sebagai pesanan baru?'))return}
  const b=document.querySelector('[data-cksave]');b.disabled=true;
  const q=ckEditId?await sb.from('cetak_pesanan').update(r).eq('id',ckEditId).select():await sb.from('cetak_pesanan').insert({...r,status:'Desain'}).select();
  b.disabled=false;
  if(q.error){e.textContent='Gagal menyimpan: '+q.error.message;return}
  {const nid=ckEditId||(q.data&&q.data[0]&&q.data[0].id),nv=ckNegVal();if(nid&&nv)await dkSaveNeg(nid,nv)}
- await ckLoad();const id=ckEditId||(q.data&&q.data[0]&&q.data[0].id);ckEditId=null;ckOpen=id;ckSub='detail';ckRender();toast('Pesanan cetak disimpan')}
+ {const nid=ckEditId||(q.data&&q.data[0]&&q.data[0].id),o0=ckEditId?(ckRows.find(z=>ckSame(z.id,ckEditId))||{}):{};
+  if(nid&&['nama_file','nama_pemesan','kontak_cadangan'].some(k=>(x[k]||'')!==(o0[k]||''))){const u=await sb.from('cetak_pesanan').update({nama_file:x.nama_file||null,nama_pemesan:x.nama_pemesan||null,kontak_cadangan:x.kontak_cadangan||null}).eq('id',nid);if(u.error)xw=' (Nama file, nama pemesan, dan kontak cadangan belum tersimpan: jalankan SQL Paket 5 dulu)'}}
+ await ckLoad();const id=ckEditId||(q.data&&q.data[0]&&q.data[0].id);ckEditId=null;ckOpen=id;ckSub='detail';ckRender();toast('Pesanan cetak disimpan'+xw)}
 function ckDetail(){
  const r=ckRows.find(x=>ckSame(x.id,ckOpen)),c=ckCalc(r),ks=ckKas.filter(k=>ckSame(k.cetak_id,r.id)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||b.id-a.id),i=CKST.indexOf(r.status),n=waN(r.wa);
  const kl=k=>`<div class="r" style="padding:7px 0;border-top:1px solid var(--line)"><span>${fd(k.tanggal)}<br><span class="mute">${esc(k.ket||'')}${k.dompet?' · '+esc(k.dompet):''}</span></span><span><b>${rp(k.jumlah)}</b> <button class="link" data-ckdelkas="${k.id}">Hapus</button></span></div>`;
@@ -1484,7 +1565,8 @@ function ckDetail(){
  $('#v-ck').innerHTML=`<button class="btn ghost" data-cktab="list" style="margin-top:0">‹ Daftar cetak</button>
  <div class="r" style="margin-top:12px"><h1 style="margin:0">${esc(r.lembaga)}</h1>${ckBadge(c)}</div>
  <div class="mute">${esc(r.produk)} ×${r.jumlah}${r.vendor?' · '+esc(r.vendor):''} · ${ckCode(r.id)}</div>
- <div class="mute">${n?`<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(fmtWa(n))} (chat WhatsApp)</a>`:'WA belum diisi'} · masuk ${fd(r.tgl_masuk)}</div>
+ <div class="mute">${n&&isUn(n)?`<button class="link" data-copyun="${esc(fmtWa(n))}" type="button">${esc(fmtWa(n))} (salin username)</button>`:n?`<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(fmtWa(n))} (chat WhatsApp)</a>`:'WA belum diisi'} · masuk ${fd(r.tgl_masuk)}</div>
+ ${r.nama_file||r.nama_pemesan?`<div class="mute">📄 ${esc(r.nama_file||'')}${r.nama_file&&r.nama_pemesan?' · ':''}${r.nama_pemesan?'pemesan '+esc(r.nama_pemesan):''}</div>`:''}${r.kontak_cadangan?`<div class="mute">Kontak cadangan: ${kcHtml(r.kontak_cadangan)}</div>`:''}
  <div class="bd" style="margin-top:8px"><span class="ckst">${esc(r.status)}</span>${ckDue(r)}</div>
  ${r.status==='Batal'?'<button class="btn" data-ckst="Desain">Aktifkan lagi</button>':`<div class="ckstep">${i>0?`<button class="btn ghost" data-ckst="${CKST[i-1]}" style="margin:0">‹ ${CKST[i-1]}</button>`:''}${i<CKST.length-1?`<button class="btn" data-ckst="${CKST[i+1]}" style="margin:0">Lanjut: ${CKST[i+1]}</button>`:''}</div>`}
  <div class="card" style="cursor:default;margin-top:12px"><div class="r"><b>Laba pesanan</b></div><div class="ckbig ${c.laba<0?'rd':''}">${ckRp(c.laba)}${c.m!==null?` <small>(${c.m.toFixed(0)}%)</small>`:''}</div>
@@ -1631,11 +1713,12 @@ function negGuess(r,mem){
  const k=normLem(r.lembaga);mem=mem||negMem();
  if(k&&mem[k])return{nm:mem[k],src:'ingatan pesanan sebelumnya'};
  for(const[re,n]of NKW)if(re.test(r.lembaga||''))return{nm:n,src:'nama lembaga'};
+ {const u=waN(r.wa);if(u[0]==='@'){const m=unMem()[u];if(m)return{nm:m,src:'username yang sama'}}}
  const w=waCountry(r.wa);if(w.k!=='?'&&!/^Negara lain/.test(w.nm))return{nm:w.nm==='Amerika/Kanada'?'Amerika Serikat':w.nm==='Rusia/Kazakhstan'?'Rusia':w.nm,src:'kode nomor WA'};
  return{nm:'',src:''}}
 function dkData(){
  const rows=[];
- orders.filter(o=>o.status!=='Batal').forEach(o=>{const c=waCountry(o.wa);rows.push({nm:c.k==='?'?'':c.nm,u:'d',id:o.id,wa:waN(o.wa),lbl:o.logo||o.nama||o.id,tgl:o.masuk||'',ok:true})});
+ orders.filter(o=>o.status!=='Batal').forEach(o=>{const c=ordCountry(o);rows.push({nm:c.k==='?'?'':c.nm,u:'d',id:o.id,wa:waN(o.wa),lbl:o.logo||o.nama||o.id,tgl:o.masuk||'',ok:true})});
  if(ckLoaded&&!ckErr){const mem=negMem();ckRows.filter(r=>r.status!=='Batal').forEach(r=>{const g=r.negara?{nm:r.negara}:negGuess(r,mem);rows.push({nm:g.nm,u:'c',id:r.id,wa:waN(r.wa),lbl:r.lembaga||ckCode(r.id),tgl:r.tgl_masuk||'',ok:!!r.negara})})}
  return rows}
 function dkAgg(rows){
