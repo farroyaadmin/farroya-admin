@@ -1811,7 +1811,7 @@ function ckNegAuto(){
 function ckNegVal(){const s=$('#ck_neg');if(!s)return'';return s.value==='__x'?(($('#ck_neg2')||{}).value||'').trim():s.value}
 /* ===== Buku Keuangan Farroya: saldo per dompet, dua usaha, penarikan, pengeluaran lain ===== */
 const DOMPET=['QRIS GoPay','BRI Ika','BRI Ahmad','Tunai'],USAHA={design:'Farroya Design',cetak:'Farroya Cetak',umum:'Umum'},tj2d=t=>{const i=TUJUAN.indexOf(t);return i>=0?DOMPET[i]:''};
-let bkRows=[],bkErr='',bkLoaded=false,bkMon='',bkOpen='kas',bkFlt='semua';
+let bkRows=[],bkErr='',bkLoaded=false,bkMon='',bkOpen='kas',bkDet='',bkFlt='semua';
 async function bkLoad(){const r=await fetchAll('buku_kas');if(r.error){bkErr=ckMissing(r.error)?'nt':'er';bkRows=[];bkLoaded=true;return}bkErr='';bkRows=r.rows;bkLoaded=true}
 const bkOpts=(id,v)=>`<select id="${id}"><option value="">Pilih dompet</option>${DOMPET.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('')}</select>`;
 function bkLedger(){
@@ -1833,15 +1833,14 @@ async function bkRender(){
  if(bkErr==='nt'){bx.innerHTML=head+'<div class="note">Tabel buku kas belum dibuat di database ini. Jalankan SQL yang diberikan di Supabase, lalu buka halaman ini lagi.</div>';return}
  if(bkErr==='er'){bx.innerHTML=head+'<div class="note">Gagal memuat buku kas. Coba lagi nanti.</div>';return}
  const L=bkLedger(),S=bkSaldo(L),E=[];
- L.forEach(e=>{if(e.a==='tarik')return;if(e.u==='cetak'&&e.a==='keluar'&&!e.id)return;E.push(e)});
- (ckLoaded&&!ckErr?ckRows:[]).filter(r=>r.status!=='Batal').forEach(r=>{const j=(+r.biaya_vendor||0)+(+r.ongkir||0);if(j>0)E.push({t:r.tgl_masuk,a:'keluar',u:'cetak',d:'',j,k:'Biaya cetak · '+r.lembaga+' (otomatis)',auto:1})});
+ L.forEach(e=>{if(e.a==='tarik')return;E.push(e)});
  const M=E.filter(e=>String(e.t).slice(0,7)===mon),sm=(A,f)=>A.filter(f).reduce((t,e)=>t+e.j,0);
  const U=u=>({m:sm(M,e=>e.u===u&&e.a==='masuk'),k:sm(M,e=>e.u===u&&e.a==='keluar')}),D=U('design'),C=U('cetak'),Um=U('umum');
  const totM=D.m+C.m+Um.m,totK=D.k+C.k+Um.k,sel=totM-totK;
  const T=E.filter(e=>e.t===hari),tM=sm(T,e=>e.a==='masuk'),tK=sm(T,e=>e.a==='keluar'),tN=T.filter(e=>e.a==='masuk').length,
   tB=orders.filter(o=>o.masuk===hari&&o.status!=='Batal').length+(ckLoaded&&!ckErr?ckRows.filter(r=>r.tgl_masuk===hari&&r.status!=='Batal').length:0);
  const tot=DOMPET.reduce((t,d)=>t+S[d].v,0),setAll=DOMPET.every(d=>S[d].set),noDom=L.filter(e=>String(e.t).slice(0,7)===mon&&!e.d).length;
- const card=(nm,c,x)=>`<div class="us" style="--c:${c}"><h4>${nm}</h4><div class="l">${rp(x.m)}</div><p>Masuk bulan ini</p><p class="k">Keluar <b>−${rp(x.k)}</b></p><p>Sisa <b class="${x.m-x.k<0?'rd':''}">${ckRp(x.m-x.k)}</b></p><div class="bar"><u style="width:${x.m>0?Math.max(4,Math.min(100,(x.m-x.k)/x.m*100)):0}%"></u></div></div>`;
+ const card=(nm,c,x)=>`<div class="us" style="--c:${c}"><h4>${nm}</h4><div class="l">${rp(x.m)}</div><p>Masuk bulan ini</p><p class="k">Sudah keluar <b>−${rp(x.k)}</b></p><p>Untung bersih <b class="${x.m-x.k<0?'rd':''}">${ckRp(x.m-x.k)}</b></p><div class="bar"><u style="width:${x.m>0?Math.max(4,Math.min(100,(x.m-x.k)/x.m*100)):0}%"></u></div></div>`;
  const op=id=>bkOpen===id?' open':'';
  const rows=M.filter(e=>bkFlt==='semua'||e.u===bkFlt),days={};rows.forEach(e=>(days[e.t]=days[e.t]||[]).push(e));
  const dayHtml=Object.keys(days).sort().reverse().map(t=>{const l=days[t],m=sm(l,e=>e.a==='masuk'),k=sm(l,e=>e.a==='keluar');return `<details class="bki" style="margin:0;padding:0;border:0"><summary class="dy"><span>${fd(t)}${t===hari?' · hari ini':''}</span><span><b class="gn">+${rp(m)}</b>${k?` <small class="rd">−${rp(k)}</small>`:''}</span></summary>${l.map(e=>`<div class="r" style="padding:6px 0 6px 6px"><span>${esc(e.k)}<br><span class="mute">${USAHA[e.u]}</span></span><span><b class="${e.a==='masuk'?'gn':'rd'}">${e.a==='masuk'?'+':'−'}${rp(e.j)}</b>${e.id?` <button class="link" data-bkdel="${e.id}">Hapus</button>`:''}</span></div>`).join('')}</details>`}).join('');
@@ -1851,20 +1850,20 @@ async function bkRender(){
  const mine=M.filter(e=>e.a==='keluar'&&e.id);
  bx.innerHTML=head+`<div class="gl sal"><div class="lb" style="margin:0">Uang masuk hari ini</div><div class="big">${rp(tM)}</div><div class="dm"><span>${tN} pembayaran</span><span>${tB} pesanan baru</span>${tK?`<span>Keluar −${rp(tK)}</span>`:''}</div></div>
  <div class="ckmon"><button class="chip" data-bkmon="-1">‹</button><b>${lbl}</b><button class="chip" data-bkmon="1">›</button></div>
- <div class="gl sal"><div class="lb" style="margin:0">Pemasukan ${lbl}</div><div class="big">${rp(totM)}</div><div class="dm"><span>Pengeluaran −${rp(totK)}</span><span>Sisa ${ckRp(sel)}</span></div></div>
+ <div class="gl sal"><div class="lb" style="margin:0">Pemasukan ${lbl}</div><div class="big">${rp(totM)}</div><div class="dm"><span>Pengeluaran −${rp(totK)}</span><span>Untung bersih ${ckRp(sel)}</span></div></div>
  <div class="u2">${card('Farroya Design','#2A63BF',D)}${card('Farroya Cetak','#C98A1B',C)}</div>
  ${Um.k>0?`<div class="mute" style="margin:-4px 2px 10px">Pengeluaran umum (tidak dibagi per usaha): <b>−${rp(Um.k)}</b></div>`:''}
- <div class="mute" style="margin:0 2px 10px">Pengeluaran Cetak dihitung otomatis dari biaya vendor dan ongkir tiap pesanan.</div>
+<div class="u2">
+  <button class="us" data-bkdet="blm" type="button" style="--c:#C0392B;text-align:left;border:0;font:inherit;color:inherit"><h4>Belum dibayar customer</h4><div class="l rd">${rp(dPT+cPT)}</div><p>${dP.length+cP.length} pesanan · ketuk</p></button>
+  <button class="us" data-bkdet="utg" type="button" style="--c:#6B7488;text-align:left;border:0;font:inherit;color:inherit"><h4>Utang ke vendor</h4><div class="l">${rp(vT)}</div><p>${vT>0?'belum dibayar · ketuk':'Lunas'}</p></button></div>
+ ${bkDet==='blm'?`<div class="bka" style="padding:12px 16px"><div class="mute" style="margin:0 0 6px">Yang masih ditagih ke customer</div><button class="tr2" data-go="tgh"><span><b>Farroya Design</b><br><span class="mute">${dP.length} pesanan</span></span><b class="rd">${rp(dPT)}</b></button><button class="tr2" data-bkgo="cetak"><span><b>Farroya Cetak</b><br><span class="mute">${cP.length} pesanan</span></span><b class="rd">${rp(cPT)}</b></button></div>`:''}
+ ${bkDet==='utg'?`<div class="bka" style="padding:12px 16px"><div class="mute" style="margin:0 0 6px">Yang perlu kamu bayar ke vendor. Berkurang setelah kamu catat uang keluarnya di detail pesanan Cetak.</div>${Object.entries(vend).map(([v,x])=>`<div class="rkb"><span><b>${esc(v)}</b> · ${x.n} pesanan</span><b class="rd">${rp(x.t)}</b></div>`).join('')||'<p class="mute">Semua vendor sudah dibayar.</p>'}</div>`:''}
  <details class="bka" data-id="kas"${op('kas')}><summary>Rincian harian ${lbl}<small>${Object.keys(days).length} hari</small></summary><div class="bkb"><div class="chips">${[['semua','Semua'],['design','Design'],['cetak','Cetak'],['umum','Umum']].map(([k,l])=>`<button class="chip${bkFlt===k?' on':''}" data-bkflt="${k}">${l}</button>`).join('')}</div>
   ${dayHtml||'<p class="mute">Belum ada catatan bulan ini.</p>'}</div></details>
  <details class="bka" data-id="out"${op('out')}><summary>Catat pengeluaran<small>${rp(sm(mine,e=>true))}</small></summary><div class="bkb">
-  <div class="mute" style="margin:2px 0 6px">Untuk pengeluaran selain biaya cetak, misalnya iklan, internet, atau bayar freelancer.</div>
+  <div class="mute" style="margin:2px 0 6px">Catat di sini kalau sudah benar-benar dibayar, misalnya iklan, internet, atau bayar freelancer. Bayar vendor dicatat di detail pesanan Cetak.</div>
   <div class="ckadd"><select id="bko_u"><option value="design">Farroya Design</option><option value="cetak">Farroya Cetak</option><option value="umum" selected>Umum</option></select><input id="bko_t" type="date" value="${day(0)}"><input id="bko_k" list="bkkat" placeholder="Keterangan" autocomplete="off" style="grid-column:1/-1"><datalist id="bkkat"><option>Iklan</option><option>Internet</option><option>Langganan aplikasi</option><option>Kemasan</option><option>Transport</option></datalist><input id="bko_j" type="number" inputmode="numeric" min="0" placeholder="Jumlah (Rp)"><button class="btn" data-bkaddk="1" style="margin:0">Catat</button></div>
   <p class="err" id="bkErrO" role="alert"></p>${mine.map(e=>`<div class="r" style="padding:7px 0;border-top:1px solid var(--line)"><span>${fd(e.t)} · ${USAHA[e.u]}<br><span class="mute">${esc(e.k)}</span></span><span><b>${rp(e.j)}</b> <button class="link" data-bkdel="${e.id}">Hapus</button></span></div>`).join('')}</div></details>
- <details class="bka" data-id="blm"${op('blm')}><summary>Belum dibayar customer<small>${rp(dPT+cPT)}</small></summary><div class="bkb">
-  <div class="mute" style="margin:2px 0 6px">Yang masih ditagih ke customer</div><button class="tr2" data-go="tgh"><span><b>Farroya Design</b><br><span class="mute">${dP.length} pesanan</span></span><b class="rd">${rp(dPT)}</b></button><button class="tr2" data-bkgo="cetak"><span><b>Farroya Cetak</b><br><span class="mute">${cP.length} pesanan</span></span><b class="rd">${rp(cPT)}</b></button></div></details>
- <details class="bka" data-id="utg"${op('utg')}><summary>Utang ke vendor<small>${vT>0?rp(vT):'Lunas'}</small></summary><div class="bkb">
-  <div class="mute" style="margin:2px 0 6px">Yang perlu kamu bayar ke vendor</div>${Object.entries(vend).map(([v,x])=>`<div class="rkb"><span><b>${esc(v)}</b> · ${x.n} pesanan</span><b class="rd">${rp(x.t)}</b></div>`).join('')||'<p class="mute">Semua vendor sudah dibayar.</p>'}</div></details>
  <details class="bka"><summary>Rekap lengkap<small>Design dan Cetak</small></summary><div class="bkb"><button class="tr2" data-go="recap"><span><b>Rekap Design lengkap</b><br><span class="mute">diagram, per hari sampai tahun, negara</span></span><b>›</b></button><button class="tr2" data-bkgo="cetak"><span><b>Rekap Cetak lengkap</b><br><span class="mute">laba per pesanan, tanda sehat</span></span><b>›</b></button></div></details>
  <details class="bka" data-id="dom"${op('dom')}><summary>Saldo dompet dan penarikan (opsional)<small>${DOMPET.some(d=>S[d].set)?rp(tot):'Belum dipakai'}</small></summary><div class="bkb">
   <div class="mute" style="margin:2px 0 8px">Bagian ini boleh diabaikan. Pakai kalau suatu saat ingin melacak saldo tiap dompet.</div>
@@ -1875,7 +1874,8 @@ async function bkRender(){
   <p class="err" id="bkErrM" role="alert"></p></div></details>`}
 async function bkIns(o,errId){const r=await sb.from('buku_kas').insert(o);if(r.error){$('#'+errId).textContent='Gagal menyimpan: '+r.error.message;return false}await bkLoad();return true}
 async function bkClick(e){
- const t=e.target.closest('[data-bkmon],[data-bktarik],[data-bknol],[data-bksaldo],[data-bkaddk],[data-bkdel],[data-bkflt],[data-bkgo]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-bkmon],[data-bktarik],[data-bknol],[data-bksaldo],[data-bkaddk],[data-bkdel],[data-bkflt],[data-bkgo],[data-bkdet]');if(!t)return;const d=t.dataset;
+ if(d.bkdet){bkDet=bkDet===d.bkdet?'':d.bkdet;return bkRender()}
  if(d.bkmon){const m=bkMon||day(0).slice(0,7),x=new Date(m+'-01T00:00:00');x.setMonth(x.getMonth()+(+d.bkmon));bkMon=x.toLocaleDateString('sv-SE').slice(0,7);return bkRender()}
  if(d.bkflt){bkFlt=d.bkflt;bkOpen='kas';return bkRender()}
  if(d.bkgo){ckSub='rekap';return go('ck')}
